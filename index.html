@@ -18,19 +18,19 @@ const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll
 let db={books:['Personal','Pinta y Antoja'],rows:[],limits:{}},b=0,cur='COP',month=today().slice(0,7),tab=0,timer
 try{db=JSON.parse(localStorage.getItem(key))||db}catch{alert('El almacenamiento no está disponible. Verifica el navegador.')}
 try{let pref=JSON.parse(localStorage.getItem('antojos-prefs'));if(pref&&db.books[pref.b]&&['COP','USD','EUR','PEN','ARS','MXN','CLP'].includes(pref.cur)){cur=pref.cur;b=pref.b}}catch{}
-function save(next){try{localStorage.setItem(key,JSON.stringify(next));db=next;return true}catch{alert('No se pudo guardar. Revisa el espacio y los permisos.');return false}}
+function save(next){if(active)throw Error("cloud_isolation");try{localStorage.setItem(key,JSON.stringify(next));db=next;return true}catch{alert('No se pudo guardar. Revisa el espacio y los permisos.');return false}}
 const cash=n=>(n<0?'−':'')+(cur=='COP'?'$':cur+' ')+Math.abs(n).toLocaleString('es-CO',{maximumFractionDigits:2}),sum=a=>a.reduce((s,r)=>s+r.amount,0),opts=(a,v)=>a.map((s,i)=>'<option value="'+i+'" '+(v==i?'selected':'')+'>'+esc(s)+'</option>').join(''),btn=(t,f,c='link')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',between=(a,c)=>'<div class="flex between">'+a+c+'</div>',title=t=>'<h2>'+t+'</h2>'
 function toast(t){$('#toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3200)}
 function modal(t,s){dlg.innerHTML=between(title(t),btn('Cerrar','dlg.close()'))+s;dlg.showModal()}
 function go(i){tab=i;render()}
 function shift(i){let d=date(month+'-01');d.setMonth(d.getMonth()+i);month=iso(d).slice(0,7);render()}
 function nextDay(start,f,i){let d=date(start);if(f==3){let day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+i);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}else d.setDate(d.getDate()+i*(f==1?1:7));return iso(d)}
-function recur(){let rows=db.rows.slice();for(let r of db.rows.filter(r=>r.freq)){for(let i=(r.done||0)+1;i<50000;i++){let day=nextDay(r.day,r.freq,i);if(day>today())break;rows.push({...r,id:uid(),day,freq:0});rows[rows.indexOf(r)]=r={...r,done:i}}}if(rows.length>db.rows.length)save({...db,rows})}
+function recur(cloud=false){if(active&&!cloud)return;let rows=db.rows.slice();for(let r of db.rows.filter(r=>r.freq)){for(let i=(r.done||0)+1;i<50000;i++){let day=nextDay(r.day,r.freq,i);if(day>today())break;rows.push({...r,id:uid(),day,freq:0});rows[rows.indexOf(r)]=r={...r,done:i}}}if(rows.length>db.rows.length){if(cloud)return {...db,rows};save({...db,rows})}}
 let all,list,out,inc,limits
 function render(){
-try{localStorage.setItem('antojos-prefs',JSON.stringify({b,cur}))}catch{}
+try{if(!active)localStorage.setItem('antojos-prefs',JSON.stringify({b,cur}))}catch{}
 recur();all=db.rows.filter(r=>r.book==b&&r.cur==cur).reverse().sort((a,b)=>b.day.localeCompare(a.day));list=all.filter(r=>r.day.startsWith(month));out=list.filter(r=>!r.income);inc=list.filter(r=>r.income);limits=db.limits[b+cur+month]||{}
-$('#book').innerHTML=opts(db.books,b);$('#book').onchange=e=>{b=+e.target.value;render()};$('#gear').innerHTML=icon(4)
+$('#book').innerHTML=active?opts(books.map(x=>x.name+(x.mine?(x.shared?' · Compartida':''):' · Invitado')),books.findIndex(x=>x.id===active.id)):opts(db.books,b);$('#book').onchange=e=>{if(active)return switchBook(+e.target.value);b=+e.target.value;render()};$('#gear').innerHTML=icon(4)
 $('nav').innerHTML=tabs.map((t,i)=>btn(icon(i)+t,'go('+i+')',tab==i?'on':'')).join('')
 let m=date(month+'-01').toLocaleDateString('es-CO',{month:'long',year:'numeric'}).replace(' de ',' ')
 main.innerHTML='<div class="head flex between"><h1>'+tabs[tab]+'</h1><div class="flex month">'+btn(icon(7),'shift(-1)')+m[0].toUpperCase()+m.slice(1)+btn(icon(8),'shift(1)')+'</div></div>'
@@ -39,7 +39,7 @@ if(!tab)main.innerHTML+='<div class="hero">'+landscape()+'<section>Gastos del me
 if(tab==1){main.innerHTML+=quick+'<article><div class="pair"><input id="search" placeholder="Buscar movimiento" oninput="filterRows()"><select id="kind" onchange="filterRows()"><option value="">Todos</option><option value="g">Gastos</option><option value="i">Ingresos</option><option value="r">Recurrentes</option></select></div><label class="flex"><input type="checkbox" style="width:auto" id="ever" onchange="filterRows()">Todos los meses</label><div id="results"></div></article>';filterRows()}
 if(tab==2)main.innerHTML+='<div class="grid"><article>'+between(title('Límites mensuales · '+cur),btn('+ Límite','budget()','primary'))+(Object.keys(limits).length?Object.keys(limits).map(k=>progress(k)).join(''):'<p class="muted">Define cuánto quieres gastar este mes en total o por categoría.</p>')+'</article><article>'+title('Distribución de gastos')+chart()+'</article></div>'
 if(tab==3)main.innerHTML+='<article>'+title('Consulta tus movimientos · '+cur)+'<p class="muted">Consultas locales por categoría, fecha, ingreso o gasto.</p><form onsubmit="ask();return false"><input id="query" placeholder="¿Cuánto gasté en comida?"><button class="primary">Consultar</button></form><p class="flex wrap">'+['Mayor gasto','Gastos de hoy','Ingresos del mes','Comparar con el mes pasado','Categoría con más gastos'].map((t,i)=>btn(t,'ask(this.textContent)','soft')).join('')+'</p><div id="answer"></div></article>'
-main.innerHTML+='<p class="muted flex wrap">'+btn(cur+' · Cambiar moneda','settings()')+'Guardado en este navegador</p>'
+main.innerHTML+='<p class="muted flex wrap">'+btn(cur+' · Cambiar moneda','settings()')+ '<span id="syncState">'+esc(statusLine())+'</span></p>';main.insertAdjacentHTML('afterbegin','<div class="flex between" style="margin-top:14px"><small>'+(active?(active.shared?'Lista compartida':'Lista privada'):'Modo local')+'</small>'+btn(active?'Mi cuenta':'Iniciar sesión','account()','soft')+'</div>')
 }
 function filterRows(){let k=$('#kind').value,q=norm($('#search').value);$('#results').innerHTML=rowsHTML(($('#ever').checked?all:list).filter(r=>(!k||k=='r'&&r.freq||k=='i'&&r.income||k=='g'&&!r.income)&&norm([r.name,cats[r.cat],methods[r.method],r.amount,r.day].join(' ')).includes(q)))}
 function rowsHTML(a){return a.length?a.map(r=>btn('<span class="icon">'+emoji[r.cat]+'</span><span class="grow">'+esc(r.name)+'<small>'+cats[r.cat]+' · '+date(r.day).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'2-digit'})+' · '+methods[r.method]+(r.freq?' · Recurrente':'')+'</small></span><b class="'+(r.income?'positive':'')+'">'+(r.income?'+':'−')+cash(r.amount)+'</b>','edit('+db.rows.indexOf(r)+')','row')).join(''):'<div class="empty"><span class="icon">'+icon(9,30)+'</span><b>Sin movimientos</b><small>Registra un gasto o un ingreso para verlo aquí.</small></div>'}
@@ -69,18 +69,18 @@ modal(idx>=0?'Editar movimiento':'Revisa y guarda', '<form id="entries" style="d
 let form=$('#entries'),fields=[...form.querySelectorAll('fieldset')]
 form.oninput=()=>fields.forEach(f=>{let e=f.elements,k=e.cat.value,day=e.day.value.slice(0,7),l=db.limits[b+cur+day]||{},v=l[k]||l.total;f.querySelector('small').textContent=v&&e.type.value==0?'Disponible antes del registro · '+cash(v-sum(all.filter(r=>r!==db.rows[idx]&&!r.income&&r.day.startsWith(day)&&(!l[k]||r.cat==k)))):''})
 form.oninput()
-form.onsubmit=ev=>{ev.preventDefault();let rows=db.rows.slice(),last
+form.onsubmit=async ev=>{ev.preventDefault();let rows=db.rows.slice(),last
 for(let f of fields){let e=f.elements,amount=number(e.value.value),name=e.detail.value.trim(),old=rows[idx],freq=+e.freq.value
 if(!name||!(amount>0&&amount<1e14)||Math.abs(Math.round(amount*100)-amount*100)>.001||cur=='COP'&&!Number.isInteger(amount)){$('#err').textContent='Revisa el nombre y el valor. Usa pesos enteros para COP.';return}
 if(+e.split.value>1){let unit=cur=='COP'?1:100;amount=Math.round(amount*unit/+e.split.value)/unit;if(!amount){$('#err').textContent='El importe es demasiado pequeño para dividirlo.';return}name+=' (1 de '+e.split.value+')'}
 last={id:old?.id||uid(),book:b,cur,amount,name,day:e.day.value,income:e.type.value=='1',cat:+e.cat.value,method:+e.method.value,freq,done:old?.day==e.day.value&&old.freq==freq?old.done||0:0}
 if(idx>=0)rows[idx]=last;else rows.push(last)}
-if(save({...db,rows})){month=last.day.slice(0,7);dlg.close();render();toast('Guardado en '+db.books[b])}}
+if(await persist({...db,rows})){month=last.day.slice(0,7);dlg.close();render();toast('Guardado en '+db.books[b])}}
 }
-function removeRow(i){if(confirm('¿Eliminar este movimiento y detener sus repeticiones futuras?')&&save({...db,rows:db.rows.filter((_,j)=>i!=j)})){dlg.close();render()}}
+async function removeRow(i){if(confirm('¿Eliminar este movimiento y detener sus repeticiones futuras?')&&await persist({...db,rows:db.rows.filter((_,j)=>i!=j)})){dlg.close();render()}}
 function progress(k){let v=limits[k],used=sum(out.filter(r=>k=='total'||r.cat==k)),diff=v-used;return '<fieldset>'+between('<b>'+(k=='total'?'Total':cats[k])+'</b>',btn('Editar','budget(this.dataset.k)').replace('<button','<button data-k="'+k+'"'))+'<div class="track"><div style="width:'+Math.min(100,used/v*100)+'%;'+(diff<0?'background:#df694b':'')+'"></div></div>'+cash(used)+' de '+cash(v)+'<small>'+(diff<0?'Exceso de ':'Disponible ')+cash(Math.abs(diff))+'</small></fieldset>'}
 function budget(k){modal('Presupuesto mensual','<label>Aplicar a<select id="bc" '+(k?'disabled':'')+'><option value="total">Todos los gastos</option>'+opts(cats,k)+'</select></label><label>Límite · '+cur+'<input inputmode="decimal" id="bv" value="'+(limits[k]||'')+'"></label>'+btn('Guardar','setLimit()','primary full')+(k?btn('Eliminar límite','setLimit(true)','danger full'):''))}
-function setLimit(del){let k=$('#bc').value,v=number($('#bv').value),l={...limits};if(del)delete l[k];else if(v>0&&v<1e14)l[k]=v;else return alert('Escribe un límite válido');if(save({...db,limits:{...db.limits,[b+cur+month]:l}})){dlg.close();render()}}
+async function setLimit(del){let k=$('#bc').value,v=number($('#bv').value),l={...limits};if(del)delete l[k];else if(v>0&&v<1e14)l[k]=v;else return alert('Escribe un límite válido');if(await persist({...db,limits:{...db.limits,[b+cur+month]:l}})){dlg.close();render()}}
 function ask(q=$('#query').value){$('#query').value=q;let s=norm(q),i=/ingres|recib|gan[eé]/.test(s),k=category(s),d=date(month+'-01');d.setMonth(d.getMonth()-1);let prev=iso(d).slice(0,7),match=r=>r.income==i&&(k>=9||r.cat==k),a=all.filter(match),p=a.filter(r=>r.day.startsWith(prev)),compare=s.includes('compar'),day=/hoy|ayer/.test(s)?when(s):'',m=!compare&&s.includes('pasado')?prev:month
 a=a.filter(r=>r.day.startsWith(day||m));let t=(i?'Ingresos':'Gastos')+(k<9?' en '+cats[k]:'')+' · '+(day||m)+' · '+cash(sum(a))
 if(compare)t+=' frente a '+cash(sum(p))+' en '+prev
@@ -88,10 +88,111 @@ else if(a.length&&s.includes('categoria')){let [c,v]=groups(a)[0];t='Categoría 
 else if(s.includes('mayor')){a=a.sort((x,y)=>y.amount-x.amount).slice(0,1);t='Mayor '+(i?'ingreso':'gasto')+' · '+cash(sum(a))}
 $('#answer').innerHTML=title(t)+rowsHTML(a)}
 function voice(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast('Usa el dictado del teclado en el campo de texto.');let r=new R();r.lang='es-CO';r.onstart=()=>toast('Escuchando…');r.onerror=()=>toast('Usa el dictado del teclado o revisa el micrófono.');r.onresult=e=>{if($('#note')){$('#note').value=e.results[0][0].transcript;parseInput()}};try{r.start()}catch{toast('Usa el dictado del teclado.')}}
-function settings(){modal('Ajustes','<label>Moneda activa<select id="currency">'+['COP','USD','EUR','MXN','PEN','ARS','CLP'].map(c=>'<option '+(c==cur?'selected':'')+'>'+c+'</option>').join('')+'</select></label><small>Cada moneda tiene su propio balance. Sin conversión automática.</small>'+btn('Crear lista','newList()','soft full')+'<p>'+title('Tus datos')+'</p><small>Se guardan en este navegador. Si borras sus datos o cambias de dispositivo, necesitarás una copia. El dictado puede usar los servicios de voz del navegador.</small>'+btn('Descargar copia completa','download(false)','primary full')+btn('Exportar lista y moneda a CSV','download(true)','soft full')+'<label>Restaurar copia JSON<input type="file" accept=".json" onchange="restore(this)"></label>');$('#currency').onchange=e=>{cur=e.target.value;dlg.close();render()}}
+function settings(){if(active)return cloudTools();modal('Ajustes','<label>Moneda activa<select id="currency">'+['COP','USD','EUR','MXN','PEN','ARS','CLP'].map(c=>'<option '+(c==cur?'selected':'')+'>'+c+'</option>').join('')+'</select></label><small>Cada moneda tiene su propio balance. Sin conversión automática.</small>'+btn('Crear lista','newList()','soft full')+'<p>'+title('Tus datos')+'</p><small>Se guardan en este navegador. Si borras sus datos o cambias de dispositivo, necesitarás una copia. El dictado puede usar los servicios de voz del navegador.</small>'+btn('Descargar copia completa','download(false)','primary full')+btn('Exportar lista y moneda a CSV','download(true)','soft full')+'<label>Restaurar copia JSON<input type="file" accept=".json" onchange="restore(this)"></label>');$('#currency').onchange=e=>{cur=e.target.value;dlg.close();render()}}
 function newList(){let n=prompt('Nombre de la lista')?.trim();if(n&&n.length<=50&&!db.books.includes(n)&&save({...db,books:[...db.books,n]})){b=db.books.length-1;dlg.close();go(0)}}
 function download(csv){let s=csv?'\ufeffFecha;Tipo;Descripción;Categoría;Valor;Moneda;Medio\n'+all.map(r=>[r.day,r.income?'Ingreso':'Gasto',r.name,cats[r.cat],r.amount,cur,methods[r.method]].map(x=>'"'+String(x).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\n'):JSON.stringify(db);let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:csv?'text/csv':'application/json'}));a.download='ANTOJOS-'+today()+(csv?'.csv':'.json');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-async function restore(input){try{let o=JSON.parse(await input.files[0].text());if(!Array.isArray(o.books)||!o.books.length||!o.books.every(x=>typeof x=='string')||!Array.isArray(o.rows)||!o.rows.every(r=>typeof r.name=='string'&&typeof r.day=='string'&&/^\d{4}-\d\d-\d\d$/.test(r.day)&&iso(date(r.day))==r.day&&r.day>='2000-01-01'&&Number.isInteger(r.book)&&o.books[r.book]&&Number.isFinite(r.amount)&&r.amount>0&&Number.isInteger(r.cat)&&cats[r.cat]&&Number.isInteger(r.method)&&methods[r.method]&&[0,1,2,3].includes(r.freq)&&Number.isInteger(r.done)&&r.done>=0&&typeof r.income=='boolean'&&typeof r.cur=='string')||!Object.values(o.limits).every(l=>Object.entries(l).every(([k,v])=>/^(total|[0-9]|10)$/.test(k)&&Number.isFinite(v)&&v>0)))throw Error()
+async function restore(input){if(active)return;try{let o=JSON.parse(await input.files[0].text());if(!Array.isArray(o.books)||!o.books.length||!o.books.every(x=>typeof x=='string')||!Array.isArray(o.rows)||!o.rows.every(r=>typeof r.name=='string'&&typeof r.day=='string'&&/^\d{4}-\d\d-\d\d$/.test(r.day)&&iso(date(r.day))==r.day&&r.day>='2000-01-01'&&Number.isInteger(r.book)&&o.books[r.book]&&Number.isFinite(r.amount)&&r.amount>0&&Number.isInteger(r.cat)&&cats[r.cat]&&Number.isInteger(r.method)&&methods[r.method]&&[0,1,2,3].includes(r.freq)&&Number.isInteger(r.done)&&r.done>=0&&typeof r.income=='boolean'&&typeof r.cur=='string')||!Object.values(o.limits).every(l=>Object.entries(l).every(([k,v])=>/^(total|[0-9]|10)$/.test(k)&&Number.isFinite(v)&&v>0)))throw Error()
 if(confirm('La copia reemplazará todas las listas y movimientos de este navegador. ¿Continuar?')&&save(o)){b=0;dlg.close();go(0)}}catch{alert('Copia no válida.')}}
+// Las credenciales de sesión solo se mantienen en memoria.
+const endpoint='https://gptgvcuvzqqppsfolfkw.supabase.co',publicKey='sb_publishable_1oYEcNbwNiecI7CUhtc6WA_tJbcxwTt'
+let auth=null,active=null,books=[],busy=false,notice='',device=null
+function validData(x){
+ if(!x||!Array.isArray(x.rows)||!x.limits||Object.getPrototypeOf(x.limits)!==Object.prototype)throw Error('invalid_data')
+ for(let r of x.rows){
+ if(!r||r.book!==0||typeof r.name!=='string'||typeof r.day!=='string'||!/^\d{4}-\d\d-\d\d$/.test(r.day)||iso(date(r.day))!==r.day||r.day<'2000-01-01'||!Number.isFinite(r.amount)||r.amount<=0||!Number.isInteger(r.cat)||!cats[r.cat]||!Number.isInteger(r.method)||!methods[r.method]||![0,1,2,3].includes(r.freq)||!Number.isInteger(r.done)||r.done<0||typeof r.income!=='boolean'||!['COP','USD','EUR','MXN','PEN','ARS','CLP'].includes(r.cur))throw Error('invalid_data')}
+ for(let [k,l] of Object.entries(x.limits)){
+ if(!/^0(COP|USD|EUR|MXN|PEN|ARS|CLP)\d{4}-\d{2}$/.test(k)||!l||Object.getPrototypeOf(l)!==Object.prototype||!Object.entries(l).every(([c,v])=>/^(total|[0-9]|10)$/.test(c)&&Number.isFinite(v)&&v>0))throw Error('invalid_data')}
+ return {rows:x.rows,limits:x.limits}
+}
+function oneBook(source,i){
+ let limits={}
+ for(let [k,v] of Object.entries(source.limits))if(k.match(/^\d+/)?.[0]===String(i))limits[k.replace(/^\d+/,'0')]=v
+ return validData({rows:source.rows.filter(r=>r.book===i).map(r=>({...r,book:0})),limits})
+}
+async function request(path,body,token){
+ if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(endpoint)||!publicKey.startsWith('sb_publishable_'))throw Error('config')
+ let ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),18000)
+ try{let res=await fetch(endpoint+path,{method:'POST',signal:ctl.signal,headers:{apikey:publicKey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)})
+ let data=res.status===204?null:await res.json()
+ if(!res.ok)throw Error(data.message||data.error_code||'auth')
+ return data}finally{clearTimeout(timer)}
+}
+function rpc(action,args={}){return request('/rest/v1/rpc/antojos',{action,...args},auth.access_token)}
+function scoped(action,args={}){return rpc(action,{target:active.id,version_no:active.rev,...args})}
+function explanation(e){return ({config:'Falta conectar el proyecto de Supabase. Puedes seguir usando el modo local.',verify_email:'Confirma tu correo antes de ingresar.',check_guest:'Revisa el correo. La otra persona debe tener su cuenta confirmada y la lista debe estar libre.',no_access:'Ya no tienes acceso. Actualiza las listas.',conflict:'Hay otra versión. Cierra el formulario, actualiza y revisa antes de volver a guardar.',invalid_data:'Datos incompatibles. No se aplicaron cambios.',invalid_credentials:'Revisa tu correo y contraseña.',email_not_confirmed:'Confirma tu correo para ingresar.'})[e.message]||'No se completó la operación. Revisa tu conexión, la sesión y los datos e inténtalo de nuevo.'}
+function statusLine(){return active?(notice||'En la nube · '+(active.shared?'Compartida':'Privada')):'Solo en este navegador'}
+async function locked(fn,silent=false){
+ if(busy){if(!silent)toast('Actualizando. Vuelve a intentarlo en un momento.');return false}
+ busy=true
+ if(!silent)for(let el of [main,dlg,$('header')])el.inert=true
+ try{await fn();notice='';return true}catch(e){notice=explanation(e);if(!silent)alert(notice);return false}
+ finally{busy=false;for(let el of [main,dlg,$('header')])el.inert=false;if($('#syncState'))$('#syncState').textContent=statusLine()}
+}
+function login(){
+ modal('Tu cuenta ANTOJOS','<form id="access" style="display:block"><label>Correo<input type="email" name="email" autocomplete="email" required></label><label>Contraseña<input type="password" name="pass" autocomplete="current-password" minlength="8" required></label><button class="primary full" value="login">Iniciar sesión</button><button class="soft full" value="signup">Crear cuenta</button></form><p class="muted">Los registros locales se conservan aparte. Para proteger tus datos, vuelve a entrar al recargar la página.</p>')
+ $('#access').onsubmit=e=>{e.preventDefault();let f=e.target.elements,signup=e.submitter?.value==='signup',details={email:f.email.value.trim(),password:f.pass.value}
+ locked(async()=>{
+ let session=await request('/auth/v1/'+(signup?'signup?redirect_to='+encodeURIComponent(location.origin+location.pathname):'token?grant_type=password'),details)
+ if(!session.access_token){dlg.close();alert('Revisa tu correo para confirmar la cuenta. Después vuelve a ANTOJOS e inicia sesión.');return}
+ auth=session
+ try{let options=await rpc('init');device=db;await loadBook(options,options[0].id);dlg.close()}catch(err){auth=null;throw err}
+ })}}
+async function loadBook(options,id){
+ let item=options.find(x=>x.id===id)||options[0]
+ let response=await rpc('read',{target:item.id}),data=validData(response.data)
+ books=options;active={...item,rev:response.rev};db={books:[item.name],...data};b=0;notice='';let due=recur(true);if(due){try{active.rev=await scoped('save',{payload:validData(due)});item.rev=active.rev;db=due}catch{toast('Pendiente actualizar repeticiones. Vuelve a abrir la lista.')}}render()
+}
+function switchBook(i){$('#book').value=books.findIndex(x=>x.id===active.id);return locked(()=>loadBook(books,books[i].id))}
+async function refresh(auto=false){
+ if(!active||busy||auto&&(document.hidden||dlg.open||tab!==0||$('#note')?.value||document.activeElement?.tagName==='INPUT'))return
+ await locked(async()=>{
+ let options=await rpc('list');if(auto&&(dlg.open||tab!==0||$('#note')?.value))return;let item=options.find(x=>x.id===active.id)
+ if(!auto||!item||item.rev!==active.rev||JSON.stringify(options)!==JSON.stringify(books)){if(auto)for(let el of [main,dlg,$('header')])el.inert=true;await loadBook(options,active.id)}
+ if(!auto)toast('Listas actualizadas')
+ },auto)
+}
+async function persist(next){
+ if(!active)return save(next)
+ return locked(async()=>{
+ let rev=await scoped('save',{payload:validData(next)})
+ active.rev=rev;books.find(x=>x.id===active.id).rev=rev;db=next
+ })
+}
+async function exitCloud(){if(busy)return;let old=auth;auth=null;busy=true;dlg.close();main.inert=true;$('header').inert=true;try{await request('/auth/v1/logout?scope=local',{},old.access_token)}catch{}location.reload()}
+function account(){
+ if(!active)return login()
+ let owner=active.mine
+ modal('Mi cuenta','<small>'+esc(auth.user.email)+'</small><p><b>'+esc(active.name)+'</b> · '+(owner?'Propietario':'Invitado')+'</p>'+btn('Actualizar listas','dlg.close();refresh()','soft full')+
+ (owner&&active.name!=='Personal'?(active.shared?btn('Retirar acceso compartido','shareBook(true)','danger full'):btn('Compartir esta lista','shareBook(false)','primary full')):'')+
+ (owner?btn('Importar una lista local','importLocal()','soft full')+btn('Versiones anteriores','historyMenu()','soft full'):'')+
+ '<p class="muted">Solo el resumen se actualiza automáticamente, cada 30 segundos mientras está abierto y sin editar. Los demás apartados se actualizan al pulsar Actualizar listas.</p>'+btn('Cerrar sesión y volver al modo local','exitCloud()','danger full'))
+}
+function shareBook(remove){
+ let email=remove?null:prompt('Correo de la cuenta confirmada que podrá consultar, editar y eliminar movimientos de '+active.name)
+ if(!remove&&!email?.trim())return
+ if(!confirm(remove?'¿Retirar el acceso a esta lista? Las copias descargadas se conservarán.':'¿Dar acceso a todos los datos de «'+active.name+'» a '+email.trim()+'? Tu lista Personal seguirá privada.'))return
+ locked(async()=>{await scoped(remove?'revoke':'share',{arg:email?.trim()||null});await loadBook(await rpc('list'),active.id);dlg.close();toast('Acceso actualizado')})
+}
+function createCloud(){let arg=prompt('Nombre de la nueva lista privada')?.trim();if(arg&&arg.length<=50)locked(async()=>{let id=await rpc('create',{arg});await loadBook(await rpc('list'),id);dlg.close()})}
+function importLocal(){
+ if(active.shared||db.rows.length||Object.keys(db.limits).length)return alert('Para importar elige una lista privada vacía o crea una nueva.')
+ modal('Importar a '+esc(active.name),'<p>Elige una lista de este dispositivo. El original se conservará en este navegador.</p><select id="source">'+opts(device.books,0)+'</select>'+btn('Revisar importación','copyLocal()','primary full'))
+}
+async function copyLocal(){
+ let i=+$('#source').value,x
+ try{x=oneBook(device,i)}catch{return alert('Revisa la copia local. Hay datos incompatibles.')}
+ if(!confirm('¿Copiar '+x.rows.length+' movimientos y los presupuestos de «'+device.books[i]+'» a «'+active.name+'»?'))return
+ if(await persist({books:db.books,...x})){dlg.close();render();toast('Importación completada')}
+}
+function historyMenu(){locked(async()=>{let snapshots=await scoped('history');modal('Últimas 10 versiones',snapshots.length?snapshots.map(s=>btn('Antes de '+new Date(s.date).toLocaleString('es-CO'),'recover('+Number(s.rev)+')','soft full')).join(''):'<p>Aún no hay versiones anteriores.</p>')})}
+function recover(v){locked(async()=>{let x=validData(await scoped('snapshot',{arg:String(v)}));if(!confirm('¿Restaurar esta versión con '+x.rows.length+' movimientos en '+active.name+'? Reemplazará la lista actual para quienes tengan acceso.'))return
+ let rev=await scoped('save',{payload:x});active.rev=rev;db={books:[active.name],...x};dlg.close();render();toast('Versión restaurada')})}
+function cloudTools(){modal('Ajustes',btn('Mi cuenta y accesos','account()','soft full')+'<label>Moneda<select id="currency">'+['COP','USD','EUR','MXN','PEN','ARS','CLP'].map(c=>'<option '+(c===cur?'selected':'')+'>'+c+'</option>').join('')+'</select></label>'+btn('Crear lista privada','createCloud()','soft full')+btn('Descargar copia de esta lista','download(false)','primary full')+btn('Exportar esta moneda a CSV','download(true)','soft full'));$('#currency').onchange=e=>{cur=e.target.value;dlg.close();render()}}
+setInterval(()=>refresh(true),30000)
+setInterval(async()=>{if(!auth||busy||auth.expires_at*1000>Date.now()+120000)return
+ let before=auth
+ try{let updated=await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:before.refresh_token});if(auth===before)auth=updated}catch{if(auth===before)toast('No se pudo renovar la sesión. Revisa la conexión.')}
+},60000)
+
 render()
 </script></html>
