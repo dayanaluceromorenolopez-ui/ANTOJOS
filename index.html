@@ -89,6 +89,16 @@ input,select{background:#0b102780;color:var(--ink)}option{background:#171b36;col
 @media(max-width:620px){.bar{padding:10px 12px 0}header{padding:0 10px;border-radius:19px;height:60px}.chooser{font-size:13px}.head{margin:10px 0 13px}.quick .link{border:none;background:none;box-shadow:none}.link{padding:6px 9px}.quick .primary{font-size:13px}.orbit{max-height:122px}.total{width:61%}.planStats button{border-radius:17px}nav{padding:5px}nav button{font-size:clamp(9px,2.55vw,12px);letter-spacing:-.25px}main{padding-bottom:calc(104px + env(safe-area-inset-bottom))}}
 @media(prefers-reduced-motion:reduce){button,.chooser{transition:none}}
 
+.quick .mic{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;flex:none;min-width:44px;min-height:44px;position:relative;cursor:pointer}
+.mic svg{pointer-events:none}
+.quick .mic[data-phase]{transform:none;background:#7043db;color:white;box-shadow:0 0 0 4px #a581ff45,inset 0 1px 3px #fff7}
+.quick .mic[data-phase=listening]{background:#ae245e;box-shadow:0 0 0 4px #f96baa50,inset 0 1px 3px #fff7}
+.mic[data-phase=listening]:after{content:"";position:absolute;inset:-3px;border:2px solid #fc86c5;border-radius:50%;animation:dvTalk 1.2s ease-out infinite;pointer-events:none}
+@keyframes dvTalk{to{transform:scale(1.42);opacity:0}}
+.quick input[readonly]::placeholder{color:#ffe3f4}
+.quick input[readonly]+button{opacity:.55;pointer-events:none}
+@media(prefers-reduced-motion:reduce){.mic[data-phase=listening]:after{animation:none}}
+
 </style>
 <div class="bar"><header><div class="brand flex"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="dv" x2="1" y2="1"><stop stop-color="#be82ff"/><stop offset=".55" stop-color="#802eff"/><stop offset="1" stop-color="#4412af"/></linearGradient></defs><path fill="url(#dv)" d="M4 3h16a17 17 0 0 1 0 34H4l8-9h8a8 8 0 0 0 0-16H12Z"/><path fill="#8130ef" d="M4 10l9 10-9 10z"/></svg>Davuni</div><nav></nav><div class="flex"><select aria-label="Lista" class="chooser" id="book"></select><button class="settings" aria-label="Ajustes" onclick="settings()" id="gear"></button></div></header></div><main></main><dialog></dialog><div id="toast" role="status"></div>
 <script>
@@ -135,20 +145,20 @@ try{let pref=JSON.parse(localStorage.getItem('antojos-prefs'));if(pref&&db.books
 function save(next){if(active)throw Error("cloud_isolation");try{localStorage.setItem(key,JSON.stringify(next));db=next;return true}catch{alert('No se pudo guardar. Revisa el espacio y los permisos.');return false}}
 const cash=n=>(n<0?'−':'')+(cur=='COP'?'$':cur+' ')+Math.abs(n).toLocaleString('es-CO',{maximumFractionDigits:2}),sum=a=>a.reduce((s,r)=>s+r.amount,0),opts=(a,v)=>a.map((s,i)=>'<option value="'+i+'" '+(v==i?'selected':'')+'>'+esc(s)+'</option>').join(''),btn=(t,f,c='link')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',between=(a,c)=>'<div class="flex between">'+a+c+'</div>',title=t=>'<h2>'+t+'</h2>'
 function toast(t){$('#toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3200)}
-function modal(t,s){dlg.scrollTop=0;dlg.innerHTML=between(title(t),btn('Cerrar','dlg.close()'))+s;dlg.showModal()}
+function modal(t,s){cancelVoice();dlg.scrollTop=0;dlg.innerHTML=between(title(t),btn('Cerrar','dlg.close()'))+s;dlg.showModal()}
 function go(i){tab=i;render()}
 function shift(i){let d=date(month+'-01');d.setMonth(d.getMonth()+i);month=iso(d).slice(0,7);render()}
 function nextDay(start,f,i){let d=date(start);if(f==3){let day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+i);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}else d.setDate(d.getDate()+i*(f==1?1:7));return iso(d)}
 function recur(cloud=false){if(active&&!cloud)return;let rows=db.rows.slice();for(let r of db.rows.filter(r=>r.freq)){for(let i=(r.done||0)+1;i<50000;i++){let day=nextDay(r.day,r.freq,i);if(day>today())break;rows.push({...r,id:uid(),day,freq:0});rows[rows.indexOf(r)]=r={...r,done:i}}}if(rows.length>db.rows.length){if(cloud)return {...db,rows};save({...db,rows})}}
 let all,list,out,inc,limits
-function render(){
+function render(){cancelVoice();
 try{if(!active)localStorage.setItem('antojos-prefs',JSON.stringify({b,cur}))}catch{}
 recur();all=db.rows.filter(r=>!r.plan&&(!r.planRef||r.expense)&&r.book==b&&r.cur==cur).reverse().sort((a,b)=>b.day.localeCompare(a.day));list=all.filter(r=>r.day.startsWith(month));out=list.filter(r=>!r.income);inc=list.filter(r=>r.income);limits=db.limits[b+cur+month]||{}
 $('#book').innerHTML=active?opts(books.map(x=>x.name+(x.mine?(x.shared?' · Compartida':''):' · Invitado')),books.findIndex(x=>x.id===active.id)):opts(db.books,b);$('#book').onchange=e=>{if(active)return switchBook(+e.target.value);b=+e.target.value;render()};$('#gear').innerHTML=icon(4)
 $('nav').innerHTML=tabs.map((t,i)=>btn(icon(i===4?10:i)+t,'go('+i+')',tab==i?'on':'')).join('')
 let m=date(month+'-01').toLocaleDateString('es-CO',{month:'long',year:'numeric'}).replace(' de ',' ')
 main.innerHTML=tab===4?planPage():'<div class="head flex between"><h1>'+tabs[tab]+'</h1><div class="flex month">'+btn(icon(7),'shift(-1)').replace('<button','<button aria-label="Mes anterior"')+m[0].toUpperCase()+m.slice(1)+btn(icon(8),'shift(1)').replace('<button','<button aria-label="Mes siguiente"')+'</div></div>'
-let quick='<article class="quick flex"><form onsubmit="parseInput();return false"><button type="button" class="mic" aria-label="Dictar" onclick="voice()">'+icon(5,22)+'</button><input id="note" placeholder="Café 5 mil y taxi 8 mil" aria-label="Describe tus movimientos"><button class="primary">'+icon(6)+' Registrar</button></form>'+btn('Entrada manual','edit()')+'</article>'
+let quick='<article class="quick flex"><form onsubmit="parseInput();return false"><button type="button" class="mic" aria-label="Mantén pulsado para dictar y suelta para revisar" aria-pressed="false" title="Mantén pulsado para dictar" onpointerdown="micDown(event)" onlostpointercapture="if(dictation?.id===event.pointerId&&!dictation.released)cancelVoice()" oncontextmenu="return false" onkeydown="micKey(event)" onkeyup="micKey(event)" onclick="if(event.detail===0&&!dictation)toast(this.title)">'+icon(5,22)+'</button><input id="note" placeholder="Mantén pulsado" aria-label="Describe tus movimientos"><button class="primary">'+icon(6)+' Registrar</button></form>'+btn('Entrada manual','edit()')+'</article>'
 if(!tab)main.innerHTML+='<div class="hero">'+landscape()+'<section>Gastos del mes · '+cur+'<div class="total">'+cash(sum(out))+'</div><div class="flex stats"><div>Ingresos<b>'+cash(sum(inc))+'</b></div><div>Balance del mes<b>'+cash(sum(inc)-sum(out))+'</b></div></div></section></div>'+quick+planSummary()+'<div class="grid"><article>'+between(title('Últimos movimientos'),btn('Ver todos','go(1)'))+rowsHTML(list.slice(0,5))+'</article><article>'+between(title('Gastos por categoría'),btn('Límites','go(2)'))+chart()+'</article></div>'
 if(tab==1){main.innerHTML+=quick+'<article><div class="pair"><input id="search" placeholder="Buscar movimiento" oninput="filterRows()"><select id="kind" onchange="filterRows()"><option value="">Todos</option><option value="g">Gastos</option><option value="i">Ingresos</option><option value="r">Recurrentes</option></select></div><label class="flex"><input type="checkbox" style="width:auto" id="ever" onchange="filterRows()">Todos los meses</label><div id="results"></div></article>';filterRows()}
 if(tab==2)main.innerHTML+='<div class="grid"><article>'+between(title('Límites mensuales · '+cur),btn('+ Límite','budget()','primary'))+(Object.keys(limits).length?Object.keys(limits).map(k=>progress(k)).join(''):'<p class="muted">Define cuánto quieres gastar este mes en total o por categoría.</p>')+'</article><article>'+title('Distribución de gastos')+chart()+'</article></div>'
@@ -176,7 +186,7 @@ let n=norm(t),income=/recibi|ingres[oe]|me pagaron|gane|sueldo|salario|vendi|ven
 let name=t.replace(raw,' ').replace(/\b(hoy|ayer|anteayer|lunes|martes|jueves|viernes|domingo|pasado|el|en|por|de|pesos|me pagaron|pagu[eé]|gast[eé]|compr[eé]|recib[ií])(?=\s|$)|miércoles|sábado/gi,' ').trim().replace(/\s+/g,' ')
 return {name:name.charAt(0).toUpperCase()+name.slice(1),amount:amount||'',income,cat:income?9:category(t),day:/hoy|ayer|lunes|martes|miercoles|jueves|viernes|sabado|domingo/.test(n)?when(n):common,method:Math.max(0,methods.findIndex(m=>n.includes(norm(m))))}
 })}
-function parseInput(){let s=$('#note').value.trim();if(s)edit(-1,parse(s));else edit()}
+function parseInput(){if(dictation)return;let s=$('#note').value.trim();if(!s)return edit();if(s===$('#note').dataset.dictated){let cleaned=spokenMoney(s);if(cleaned)return edit(-1,parse(cleaned).map(x=>({...x,name:x.name.replace(/Pinta & Antoja/gi,'Pinta y Antoja')})))}edit(-1,parse(s))}
 function edit(idx=-1,data){
 const linked=db.rows[idx];if(linked?.planRef)return paymentForm(db.rows.findIndex(x=>x.id===linked.planRef),idx)
 let a=data||[db.rows[idx]||{name:'',amount:'',day:month==today().slice(0,7)?today():month+'-01',cat:10}]
@@ -202,7 +212,122 @@ if(compare)t+=' frente a '+cash(sum(p))+' en '+prev
 else if(a.length&&s.includes('categoria')){let [c,v]=groups(a)[0];t='Categoría principal · '+cats[c]+' · '+cash(v);a=a.filter(r=>r.cat==c)}
 else if(s.includes('mayor')){a=a.sort((x,y)=>y.amount-x.amount).slice(0,1);t='Mayor '+(i?'ingreso':'gasto')+' · '+cash(sum(a))}
 $('#answer').innerHTML=title(t)+rowsHTML(a)}
-function voice(){let R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R)return toast('Usa el dictado del teclado en el campo de texto.');let r=new R();r.lang='es-CO';r.onstart=()=>toast('Escuchando…');r.onerror=()=>toast('Usa el dictado del teclado o revisa el micrófono.');r.onresult=e=>{if($('#note')){$('#note').value=e.results[0][0].transcript;parseInput()}};try{r.start()}catch{toast('Usa el dictado del teclado.')}}
+// Dictado por pulsación. Solo se conserva el texto en el formulario.
+let dictation=null
+function spokenMoney(text){
+ const values=Object.create(null)
+ 'cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve'.split(' ').forEach((w,i)=>values[w]=i)
+ Object.assign(values,{un:1,una:1,veintiun:21,veintiuna:21,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900})
+ let tokens=text.replace(/\b(nequi|neki|necki)\b/gi,'Nequi').replace(/\bdavi plata\b/gi,'Daviplata').replace(/\bbanco lombia\b/gi,'Bancolombia').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/\$(?=\s*\d)/g,'').replace(/[.,;!?]+(?=\s|$)/g,' ; ').replace(/(\d)(mil(?:l[oó]n(?:es)?)?)\b/gi,'$1 $2').trim().split(/\s+/)
+ const word=i=>norm(tokens[i]||''),val=i=>values[word(i)]??(/^\d+(?:[.,]\d+)*$/.test(word(i))?number(word(i)):NaN)
+ function group(i){
+  let v=val(i)
+  if(!Number.isFinite(v))return [0,i]
+  i++
+  if(v>=100&&v%100===0&&val(i)<100)v+=val(i++)
+  if(v%100>=30&&v%10===0&&word(i)==='y'&&val(i+1)>0&&val(i+1)<10){v+=val(i+1);i+=2}
+  return [v,i]
+ }
+ let result=[]
+ for(let i=0;i<tokens.length;){
+  let [v,j]=group(i),scaled=false,total=0
+  if(/^millon(?:es)?$/.test(word(j))){
+   total=(j===i?1:v)*1000000;scaled=true;j++
+   if(word(j)==='y'&&word(j+1)==='medio'){total+=500000;j+=2}
+   ;[v,j]=group(j)
+  }
+  if(word(j)==='mil'){total+=(Number.isFinite(val(j-1))?v:1)*1000;scaled=true;[v,j]=group(j+1)}
+  if(j>i&&(scaled||j>i+1||/^\d/.test(word(i))||/^pesos?$/.test(word(j))||v>=2)){
+   result.push(String(total+v));i=j
+  }else result.push(tokens[i++])
+ }
+ return result.join(' ').replace(/\bpinta y antoja\b/gi,'Pinta & Antoja').replace(/\s*;\s*(?:y\s+)?/gi,'; ').replace(/^(?:;\s*)+|(?:;\s*)+$/g,'').trim()
+}
+function endVoice(s,mode,message){
+ if(!s||s!==dictation)return
+ dictation=null;clearTimeout(s.timer)
+ s.r.onresult=s.r.onend=s.r.onerror=s.r.onstart=null
+ if(mode!=='ended')try{s.r.abort()}catch{}
+ s.btn.removeAttribute('data-phase');s.btn.setAttribute('aria-pressed','false')
+ s.note.readOnly=false;s.note.placeholder=s.hint
+ if(s.id>=0&&s.btn.hasPointerCapture?.(s.id))s.btn.releasePointerCapture(s.id)
+ if(s.note!==$('#note'))return
+ s.note.value=mode==='cancel'||!s.text?s.old:s.text
+ if(message)toast(message)
+ if(s.text&&mode!=='cancel')s.note.dataset.dictated=s.text
+ if((mode==='ended'||mode==='complete')&&s.final&&!dlg.open)parseInput()
+}
+function releaseVoice(id){
+ const s=dictation
+ if(!s||s.id!==id||s.released)return
+ s.released=true;s.btn.dataset.phase='finishing';s.btn.setAttribute('aria-pressed','false')
+ s.note.placeholder='Procesando…';clearTimeout(s.timer)
+ if(s.ended)return endVoice(s,'ended',s.final?'':'Revisa el texto antes de registrar.')
+ s.timer=setTimeout(()=>endVoice(s,'partial',s.text?'Revisa el texto y pulsa Registrar.':'Mantén pulsado el micrófono mientras hablas.'),2400)
+ try{s.r.stop()}catch{endVoice(s,'partial','Vuelve a mantener pulsado para dictar.')}
+}
+function startVoice(btn,id){
+ if(dictation?.released)endVoice(dictation,'partial')
+ if(dictation)return
+ const note=$('#note'),R=window.SpeechRecognition||window.webkitSpeechRecognition
+ if(!R){note.focus();return toast('Usa el micrófono del teclado para dictar.')}
+ let r
+ try{r=new R()}catch{return toast('Usa el dictado del teclado.')}
+ const s=dictation={btn,id,r,note,old:note.value,hint:note.placeholder,text:'',final:false}
+ r.lang='es-CO';r.continuous=true;r.interimResults=true;r.maxAlternatives=1
+ note.readOnly=true;note.value='';note.placeholder='Activando…'
+ btn.dataset.phase='starting';btn.setAttribute('aria-pressed','true')
+ r.onstart=()=>{
+  if(s!==dictation)return
+  if(s.released){try{r.stop()}catch{};return}
+  btn.dataset.phase='listening';note.placeholder='Escuchando…'
+ }
+ r.onresult=e=>{
+  if(s!==dictation)return
+  let pieces=[],final=true
+  for(let i=0;i<e.results.length;i++){
+   const part=e.results[i]
+   if(part[0]?.transcript.trim()){pieces.push(part[0].transcript.trim());if(!part.isFinal)final=false}
+  }
+  if(!pieces.length)return
+  s.final=final;s.text=pieces.join(' ');note.value=s.text;note.scrollLeft=note.scrollWidth
+  if(s.released){clearTimeout(s.timer);s.timer=setTimeout(()=>endVoice(s,final?'complete':'partial',final?'':'Revisa el texto antes de registrar.'),final?500:2200)}
+ }
+ r.onerror=e=>{
+  const errors={'not-allowed':'Permite el micrófono en el navegador y vuelve a pulsar.','service-not-allowed':'Usa el dictado del teclado.','audio-capture':'Comprueba que el micrófono esté disponible.',network:'Revisa tu conexión o dicta desde el teclado.','no-speech':'Mantén pulsado el micrófono mientras hablas.'}
+  endVoice(s,'partial',errors[e.error]||'Se interrumpió el dictado. Vuelve a intentarlo.')
+ }
+ r.onend=()=>{
+  if(s!==dictation)return
+  if(!s.released&&s.text){s.ended=true;btn.dataset.phase='paused';toast('Dictado detenido. Suelta para revisar.');return}
+  endVoice(s,'ended',s.final?'':s.text?'Revisa el texto y pulsa Registrar.':'Mantén pulsado el micrófono mientras hablas.')
+ }
+ s.timer=setTimeout(()=>endVoice(s,'partial','Dictado detenido. Revisa el texto.'),60000)
+ try{r.start()}catch{endVoice(s,'cancel','El micrófono está ocupado. Intenta de nuevo.')}
+}
+function micDown(e){
+ if(e.button!==0||!e.isPrimary)return
+ e.preventDefault()
+ const btn=e.currentTarget
+ try{btn.setPointerCapture(e.pointerId)}catch{}
+ startVoice(btn,e.pointerId)
+}
+function micKey(e){
+ if(e.key!==' '&&e.key!=='Enter')return
+ e.preventDefault()
+ if(e.type==='keyup')releaseVoice(-1)
+ else if(!e.repeat)startVoice(e.currentTarget,-1)
+}
+function cancelVoice(){endVoice(dictation,'cancel')}
+if(typeof window!=='undefined'){
+ window.addEventListener('pointerup',e=>releaseVoice(e.pointerId),true)
+ window.addEventListener('pointercancel',e=>{if(e.pointerId===dictation?.id)cancelVoice()},true)
+ window.addEventListener('blur',cancelVoice)
+ window.addEventListener('pagehide',cancelVoice)
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelVoice()})
+ document.addEventListener('keydown',e=>{if(e.key==='Escape')cancelVoice()})
+}
+
 function settings(){if(active)return cloudTools();modal('Ajustes','<label>Moneda activa<select id="currency">'+['COP','USD','EUR','MXN','PEN','ARS','CLP'].map(c=>'<option '+(c==cur?'selected':'')+'>'+c+'</option>').join('')+'</select></label><small>Cada moneda tiene su propio balance. Sin conversión automática.</small>'+btn('Crear lista','newList()','soft full')+'<p>'+title('Tus datos')+'</p><small>Se guardan en este navegador. Si borras sus datos o cambias de dispositivo, necesitarás una copia. El dictado puede usar los servicios de voz del navegador.</small>'+btn('Descargar copia completa','download(false)','primary full')+btn('Exportar lista y moneda a CSV','download(true)','soft full')+'<label>Restaurar copia JSON<input type="file" accept=".json" onchange="restore(this)"></label>');$('#currency').onchange=e=>{cur=e.target.value;dlg.close();render()}}
 function newList(){let n=prompt('Nombre de la lista')?.trim();if(n&&n.length<=50&&!db.books.includes(n)&&save({...db,books:[...db.books,n]})){b=db.books.length-1;dlg.close();go(0)}}
 function download(csv){let s=csv?'\ufeffFecha;Tipo;Descripción;Categoría;Valor;Moneda;Medio\n'+all.map(r=>[r.day,r.income?'Ingreso':'Gasto',r.name,cats[r.cat],r.amount,cur,methods[r.method]].map(x=>'"'+String(x).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\n'):JSON.stringify(db);let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:csv?'text/csv':'application/json'}));a.download='Davuni-'+today()+(csv?'.csv':'.json');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
@@ -479,9 +604,9 @@ async function loadBook(options,id){
 }
 function switchBook(i){$('#book').value=books.findIndex(x=>x.id===active.id);return locked(()=>loadBook(books,books[i].id))}
 async function refresh(auto=false){
- if(!active||busy||auto&&(document.hidden||dlg.open||tab!==0||$('#note')?.value||document.activeElement?.tagName==='INPUT'))return
+ if(!active||busy||auto&&(dictation||document.hidden||dlg.open||tab!==0||$('#note')?.value||document.activeElement?.tagName==='INPUT'))return
  await locked(async()=>{
- let options=await rpc('list');if(auto&&(dlg.open||tab!==0||$('#note')?.value))return;let item=options.find(x=>x.id===active.id)
+ let options=await rpc('list');if(auto&&(dictation||dlg.open||tab!==0||$('#note')?.value))return;let item=options.find(x=>x.id===active.id)
  if(!auto||!item||item.rev!==active.rev||JSON.stringify(options)!==JSON.stringify(books)){if(auto)for(let el of [main,dlg,$('header')])el.inert=true;await loadBook(options,active.id)}
  if(!auto)toast('Listas actualizadas')
  },auto)
