@@ -254,12 +254,12 @@ function oneBook(source,i){
  for(let [k,v] of Object.entries(source.limits))if(k.match(/^\d+/)?.[0]===String(i))limits[k.replace(/^\d+/,'0')]=v
  return validData({rows:source.rows.filter(r=>r.book===i).map(r=>({...r,book:0})),limits})
 }
-async function request(path,body,token){
+async function request(path,body,token,method='POST'){
  if(!/^https:\/\/[a-z0-9]+\.supabase\.co$/.test(endpoint)||!publicKey.startsWith('sb_publishable_'))throw Error('config')
  let ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),18000)
- try{let res=await fetch(endpoint+path,{method:'POST',signal:ctl.signal,headers:{apikey:publicKey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)})
+ try{let res=await fetch(endpoint+path,{method,referrerPolicy:'no-referrer',signal:ctl.signal,headers:{apikey:publicKey,'Content-Type':'application/json',...(token?{Authorization:'Bearer '+token}:{})},body:JSON.stringify(body)})
  let data=res.status===204?null:await res.json()
- if(!res.ok)throw Error(data.message||data.error_code||'auth')
+ if(!res.ok)throw Object.assign(Error(data.message||data.error_code||'auth'),{status:res.status,code:data.error_code})
  return data}finally{clearTimeout(timer)}
 }
 function rpc(action,args={}){return request('/rest/v1/rpc/antojos',{action,...args},auth.access_token)}
@@ -273,8 +273,88 @@ async function locked(fn,silent=false){
  try{await fn();notice='';return true}catch(e){notice=explanation(e);if(!silent)alert(notice);return false}
  finally{busy=false;for(let el of [main,dlg,$('header')])el.inert=false;if($('#syncState'))$('#syncState').textContent=statusLine()}
 }
+function forgot(email=''){
+ modal('Recuperar contraseña',`<p>Escribe el correo de tu cuenta de Davuni. Te enviaremos un enlace para elegir una nueva contraseña.</p>
+ <form id="forgot" style="display:block"><label>Correo de tu cuenta<input name="email" type="email" autocomplete="email" maxlength="254" required value="${esc(email)}"></label>
+ <button class="primary full">Enviar enlace</button><small role="status" id="resetStatus"></small></form>`+btn('Volver al inicio de sesión','login()','link full'))
+ const form=$('#forgot')
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(busy)return
+  const address=form.elements.email.value.trim(),status=$('#resetStatus')
+  status.textContent='Solicitando enlace…'
+  await locked(async()=>{
+   try{await request('/auth/v1/recover?redirect_to='+encodeURIComponent(location.origin+location.pathname),{email:address})}
+   catch(err){
+    if(err.status===429){status.textContent='Espera un minuto antes de solicitar otro enlace.';return}
+    if(err.code!=='user_not_found'){status.textContent='No se pudo solicitar el enlace. Revisa tu conexión e inténtalo de nuevo.';return}
+   }
+   if(!dlg.open)return
+   modal('Revisa tu correo','<p>Si hay una cuenta con ese correo, recibirás un enlace para cambiar tu contraseña.</p><p class="muted">Usa el mensaje más reciente y revisa también la carpeta de spam. No compartas el enlace.</p>'+btn('Iniciar sesión','login()','primary full')+btn('Corregir el correo','forgot()','link full'))
+  })
+ }
+}
+function invalidLink(){
+ modal('Enlace no disponible','<p>El enlace venció, ya se usó o está incompleto. Solicita uno nuevo para recuperar tu cuenta.</p>'+btn('Solicitar otro enlace','forgot()','primary full')+btn('Iniciar sesión','login()','link full'))
+}
+async function recoveryForm(token){
+ let user
+ try{user=await request('/auth/v1/user',undefined,token,'GET')}
+ catch(err){if(err.status===401||err.status===403)return invalidLink()
+  modal('No se pudo verificar el enlace','<p>Comprueba tu conexión y vuelve a intentarlo.</p><button id="retryLink" class="primary full">Reintentar</button>')
+  $('#retryLink').onclick=()=>recoveryForm(token)
+  return
+ }
+ if(!user?.email)return invalidLink()
+ modal('Nueva contraseña',`<form id="resetPassword" style="display:block">
+ <label>Cuenta<input type="email" name="email" autocomplete="username" readonly value="${esc(user.email)}"></label>
+ <label>Nueva contraseña<input type="password" name="first" required minlength="8" autocomplete="new-password"></label>
+ <small>Usa al menos 8 caracteres. Elige una contraseña que no uses en otros sitios.</small>
+ <label>Repite la contraseña<input type="password" name="second" required minlength="8" autocomplete="new-password"></label>
+ <small role="alert" class="danger" id="resetError"></small><button class="primary full">Guardar contraseña</button></form>`)
+ const form=$('#resetPassword'),msg=$('#resetError')
+ const discard=()=>{if($('#resetPassword')===form){form.reset();form.onsubmit=null;token=null}}
+ dlg.addEventListener('close',discard,{once:true})
+ form.onsubmit=async e=>{
+  e.preventDefault()
+  if(busy||!token)return
+  const password=form.elements.first.value
+  if(password!==form.elements.second.value){msg.textContent='Las contraseñas no coinciden.';return}
+  if(password.trim().length<8){msg.textContent='Escribe al menos 8 caracteres sin contar los espacios de los extremos.';return}
+  msg.textContent='Guardando…'
+  await locked(async()=>{
+   try{await request('/auth/v1/user',{password},token,'PUT')}
+   catch(err){
+    if([401,403].includes(err.status)){token=null;invalidLink();return}
+    msg.textContent=err.status===429?'Espera antes de volver a intentarlo.':err.status===422?'Elige otra contraseña, más segura y diferente de la anterior.':'No se pudo confirmar el cambio. Revisa tu conexión y vuelve a intentarlo.'
+    return
+   }
+   const used=token
+   token=null
+   form.reset()
+   if(used)request('/auth/v1/logout?scope=local',{},used).catch(()=>{})
+   if(dlg.open)modal('Contraseña actualizada','<p>Ya puedes entrar a Davuni con tu nueva contraseña.</p>'+btn('Iniciar sesión','login()','primary full'))
+  })
+ }
+}
+function handleAuthLink(){
+ if(typeof location==='undefined'||!location.hash)return
+ const params=new URLSearchParams(location.hash.slice(1))
+ if(!['access_token','refresh_token','error','error_code','type'].some(k=>params.has(k)))return
+ history.replaceState(null,'',location.pathname+location.search)
+ const type=params.get('type'),token=params.get('access_token')
+ if(params.has('error')||params.has('error_code')||!token){
+  if(type==='recovery')invalidLink()
+  else modal('Enlace no disponible','<p>El enlace venció o ya fue utilizado. Si querías cambiar tu contraseña, solicita otro enlace.</p>'+btn('Olvidé mi contraseña','forgot()','link full')+btn('Iniciar sesión','login()','primary full'))
+  return
+ }
+ if(type==='recovery')return recoveryForm(token)
+ if(type==='signup')toast('Vuelve a iniciar sesión con tu correo y contraseña.')
+}
+
 function login(){
- modal('Tu cuenta Davuni','<form id="access" style="display:block"><label>Correo<input type="email" name="email" autocomplete="email" required></label><label>Contraseña<input type="password" name="pass" autocomplete="current-password" minlength="8" required></label><button class="primary full" value="login">Iniciar sesión</button><button class="soft full" value="signup">Crear cuenta</button></form><p class="muted">Los registros locales se conservan aparte. Para proteger tus datos, vuelve a entrar al recargar la página.</p>')
+ modal('Tu cuenta Davuni','<form id="access" style="display:block"><label>Correo<input type="email" name="email" autocomplete="email" required></label><label>Contraseña<input type="password" name="pass" autocomplete="current-password" minlength="8" required></label><button class="primary full" value="login">Iniciar sesión</button><button class="soft full" value="signup">Crear cuenta</button><button type="button" id="forgotAccess" class="link full">Olvidé mi contraseña</button></form><p class="muted">Los registros locales se conservan aparte. Para proteger tus datos, vuelve a entrar al recargar la página.</p>')
+ $('#forgotAccess').onclick=()=>forgot($('#access').elements.email.value.trim())
  $('#access').onsubmit=e=>{e.preventDefault();let f=e.target.elements,signup=e.submitter?.value==='signup',details={email:f.email.value.trim(),password:f.pass.value}
  locked(async()=>{
  let session=await request('/auth/v1/'+(signup?'signup?redirect_to='+encodeURIComponent(location.origin+location.pathname):'token?grant_type=password'),details)
@@ -340,4 +420,5 @@ setInterval(async()=>{if(!auth||busy||auth.expires_at*1000>Date.now()+120000)ret
 },60000)
 
 render()
+handleAuthLink()
 </script></html>
