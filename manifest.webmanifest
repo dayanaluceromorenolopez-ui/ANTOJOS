@@ -1,0 +1,30 @@
+{
+  "id": "/",
+  "name": "Davuni",
+  "short_name": "Davuni",
+  "description": "Registra tus gastos por voz, organiza tus presupuestos y alcanza tus metas de ahorro.",
+  "lang": "es-CO",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#0b0e21",
+  "theme_color": "#10132d",
+  "categories": [
+    "finance",
+    "productivity"
+  ],
+  "icons": [
+    {
+      "src": "/davuni-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/davuni-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
