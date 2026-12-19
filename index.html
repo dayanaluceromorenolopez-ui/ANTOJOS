@@ -206,7 +206,7 @@ function landscape(){
  ${coin(136,202,-24,.86)+coin(459,191,19,1.06)+star(196,81,1.05)+star(89,106,.77)+star(481,157,1.25)+star(383,226,.67)+star(521,99,.48)+star(113,181,.65)}
  </svg>`
 }
-const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;'),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),today=()=>iso(new Date()),date=s=>new Date(s+'T12:00:00'),key='antojos-1',uid=()=>crypto.randomUUID(),tabs=['Resumen','Movimientos','Presupuestos','Consultas','Planes'],cats=['Comida','Mercado','Transporte','Hogar','Servicios','Compras','Salud','Ocio','Negocio','Ingresos','Otros'],emoji=['🍴','🛒','🚕','🏠','💡','🛍️','🩺','🎬','🎨','💰','📌'],colors=['#823deb','#ff976b','#5085ec','#ca85ed','#df4785','#ad77ff','#31b0b7','#e2bb48','#47278c','#078864','#898199'],methods=['Efectivo','Bancolombia','Nequi','Daviplata','Tarjeta','Otro']
+const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;'),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),today=()=>iso(new Date()),date=s=>new Date(s+'T12:00:00'),key='antojos-1',uid=()=>crypto.randomUUID(),tabs=['Resumen','Movimientos','Presupuestos','Consultas','Planes'],cats=['Comida','Mercado','Transporte','Hogar','Servicios','Compras','Salud','Ocio','Negocio','Ingresos','Otros','Deporte'],emoji=['🍴','🛒','🚕','🏠','💡','🛍️','🩺','🎬','🎨','💰','📌','⚽'],colors=['#823deb','#ff976b','#5085ec','#ca85ed','#df4785','#ad77ff','#31b0b7','#e2bb48','#47278c','#078864','#898199','#45ae94'],methods=['Efectivo','Bancolombia','Nequi','Daviplata','Tarjeta','Otro']
 let db={books:[],rows:[],limits:{}},b=0,cur='COP',month=today().slice(0,7),tab=0,timer
 const cash=n=>(n<0?'−':'')+(cur=='COP'?'$':cur+' ')+Math.abs(n).toLocaleString('es-CO',{maximumFractionDigits:2}),sum=a=>a.reduce((s,r)=>s+r.amount,0),opts=(a,v)=>a.map((s,i)=>'<option value="'+i+'" '+(v==i?'selected':'')+'>'+esc(s)+'</option>').join(''),btn=(t,f,c='link')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',between=(a,c)=>'<div class="flex between">'+a+c+'</div>',title=t=>'<h2>'+t+'</h2>'
 function toast(t){$('#toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3200)}
@@ -237,6 +237,7 @@ function chart(){let total=sum(out),p=0,g=groups(out),gradient=g.map(([i,v])=>co
 function number(s){s=s.trim().replace(/[$\s]/g,'');if(!/^\d+([.,]\d+)*$/.test(s))return NaN;return Number(s.replace(/[.,](?=\d{3}(?:[.,]|$))/g,'').replace(',','.'))}
 function category(s){
  const patterns=[/\b(comida|caf[eé]s?|almuerzos?|cenas?|desayunos?|pizza|restaurantes?|hamburguesas?|helados?|antojos?|panaderia|empanadas?|pan|leche|arepas?)\b/,/\b(mercado|supermercado|exito|d1|ara|frutas?|verduras?)\b/,/\b(taxis?|gasolina|bus|uber|transporte|parqueadero|moto|didi|pasajes?)\b/,/\b(arriendo|hogar|alquiler|muebles?|ventanas?)\b/,/\b(servicios|luz|agua|internet|celular|energia|gas)\b/,/\b(ropa|zapatos|compras|camisas?)\b/,/\b(salud|medicamentos?|medico|farmacia|drogueria|gimnasio)\b/,/\b(ocio|cine|netflix|spotify|viajes?)\b/,/\b(negocio|insumos?|pintura|esculturas?|proveedores?|waffles?|yeso|inventario|nomina|sueldo|salario)\b/]
+ if(/\b(futbol|futbolito|baloncesto|basket|natacion|deporte|deportes|tenis|cancha|voleibol|padel|gimnasio)\b/.test(norm(s)))return 11
  let k=patterns.findIndex(r=>r.test(norm(s)));return k<0?10:k
 }
 function when(s){
@@ -247,45 +248,80 @@ return iso(d)}
 function movementMethod(s){return methods.findIndex(m=>new RegExp('\\b'+norm(m)+'\\b').test(norm(s)))}
 function parse(s){
  s=spokenMoney(s);
- const money=/\b\d+(?:[.,]\d+)*\b/g
- const amounts=t=>[...t.matchAll(money)]
- const pieces=[]
- for(const p of s.split(/\s*(?:;|\n|,(?!\d)|\s+luego\s+|\s+despues\s+)\s*/i)){
-  if(!p.trim())continue
-  const subs=p.split(/\s+y\s+/i);let pending=''
-  for(const sub of subs){
-   if(pending&&amounts(pending).length&&amounts(sub).length){
-    pieces.push(pending);pending=sub
-   }else pending+=(pending?' y ':'')+sub
-  }
-  if(pending)pieces.push(pending)
+ const action=/\b(?:me\s+pagaron|me\s+compre|me\s+gaste|compre|pague|gaste|recibi|gane|vendi|cobre|abone|consigne|ingrese|egreso|gasto|ingreso)\b/
+ const incomeWords=/\b(?:me pagaron|recibi|gane|vendi|cobre|ingrese|ingreso|sueldo|salario|venta)\b/
+ const expenseWords=/\b(?:me compre|me gaste|compre|pague|gaste|abone|egreso|gasto)\b/
+ const dateWords=/\b(?:hoy|ayer|anteayer|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/
+ const each=/\b(?:cada uno|cada una|cada|c\/u|por unidad)\b/
+ const amounts=t=>{
+  const matches=[...t.matchAll(/\b\d+(?:[.,]\d+)*\b/g)]
+  return matches.filter(m=>{
+   const before=norm(t.slice(0,m.index)),after=norm(t.slice(m.index+m[0].length)),v=number(m[0])
+   // A number explicitly marked as money is never treated as a quantity.
+   if(/^(?:\s*pesos?\b|\s*cop\b)/.test(after)||/\$\s*$/.test(before))return true
+   if(/^\s*\p{L}/u.test(after)&&v>0&&v<=100&&matches.length>1&&matches.some(x=>number(x[0])>=100))return false
+   // A small count followed by a product, without a monetary marker, isn't a price.
+   if(v>0&&v<=100&&/^\s+[\p{L}]+/u.test(after)&&!/^(?:\s*(?:con|por|en|de|cada|ayer|hoy|nequi|efectivo|tarjeta|bancolombia|daviplata)\b)/.test(after))return false
+   return true
+  })
  }
- const result=[]
- for(let t of pieces){
-  let ns=amounts(t),qty=1
-  if(ns.length===2&&/\b(?:cada uno|cada una|c\/u)\b/i.test(t)&&/^(?:\s*|(?:compre|pague|gaste)\s+)$/i.test(norm(t.slice(0,ns[0].index)))&&number(ns[0][0])<=100&&number(ns[0][0])>0){
-   qty=number(ns[0][0]);t=t.slice(0,ns[0].index)+t.slice(ns[0].index+ns[0][0].length);t=t.trim();ns=amounts(t)
+ function clean(t){
+  return t.replace(/\b\d+(?:[.,]\d+)*\b/g,' ')
+   .replace(/\b(?:me pagaron|me compr[eé]|me gast[eé]|compr[eé]|pagu[eé]|gast[eé]|recib[ií]|gan[eé]|vend[ií]|cobr[eé]|abon[eé]|consign[eé]|ingres[eé]|costaron?|cost[oó]|que fueron|que me cost[oó]|fueron|en total|total de|valor de|por valor de|cada uno|cada una|por unidad|c\/u|pesos?|cop|hoy|ayer|anteayer|lunes|martes|mi[eé]rcoles|jueves|viernes|s[aá]bado|domingo|pasado|nequi|daviplata|bancolombia|efectivo|tarjeta)(?=\s|$|[.,;])/gi,' ')
+   .replace(/\b(?:un|una|uno|unas|unos)\b/gi,' ')
+   .replace(/[$.,;:!?]+/g,' ').replace(/\s+/g,' ').trim()
+   .replace(/^(?:(?:me|y|el|la|los|las|en|por|de|del|con|a|al|que)\b\s*)+/i,'')
+   .replace(/(?:\s*\b(?:y|el|la|los|las|en|por|de|del|con|a|al|que))+$|^(?:y|el|la|en|por|de|con|a|que)$/gi,'').trim()
+   .replace(/\s+\by\b\s+(?=(?:el|la|los|las)\b)/gi,' y ').replace(/Pinta & Antoja/gi,'Pinta y Antoja')
+ }
+ function record(t,m,context=''){
+  const n=norm(t),name=clean(t),d=movementMethod(t),x=movementMethod(context)
+  let income=!expenseWords.test(n)&&incomeWords.test(n)
+  let amount=m?number(m[0]):''
+  if(m&&each.test(n)){
+   const q=t.slice(0,m.index).match(/(?:^|\s)(\d+)\s+\p{L}/u)
+   if(q&&+q[1]>0&&+q[1]<=100)amount*=+q[1]
   }
+  return {name,amount:amount||'',income,cat:income?9:category(name||t),day:dateWords.test(n)?when(n):dateWords.test(norm(context))?when(norm(context)):when(norm(s)),method:Math.max(0,d)}
+ }
+ const result=[];let pending='',context=''
+ // "Y" separates movements only once both sides have an identifiable amount.
+ // A payment-only clause completes the preceding product instead of creating a movement.
+ for(const clause of s.split(/\s*(?:;|\n|,(?!\d)|\s+y\s+|\s+luego\s+|\s+despu[eé]s\s+|\s+tambi[eé]n\s+)\s*/i)){
+  let t=clause.trim();if(!t)continue
+  let ns=amounts(t)
+  if(!ns.length){
+   if(result.length&&!pending&&!action.test(norm(t))&&!amounts(t).length){
+    const prev=result.at(-1),extra=clean(t),method=movementMethod(t)
+    if(extra){prev.name=[prev.name,extra].filter(Boolean).join(' y ');if(!prev.income)prev.cat=category(prev.name)}
+    if(method>=0)prev.method=method
+    if(dateWords.test(norm(t)))prev.day=when(norm(t))
+   }else pending+=(pending?' y ':'')+t
+   continue
+  }
+  if(pending){t=pending+' y '+t;pending='';ns=amounts(t)}
+  if(!ns.length){pending=t;continue}
   if(ns.length>1){
-   const first=ns[0],second=ns[1]
-   // Solo separar un segundo movimiento si tiene una descripción propia.
-   if(first.index>0&&ns.every((m,i)=>!i||/\p{L}/u.test(t.slice(ns[i-1].index+ns[i-1][0].length,m.index).replace(/\b(pesos|con|por|en|de|a|el|la|Nequi|Daviplata|Bancolombia|Efectivo|Tarjeta)\b/gi,'')))&&number(first[0])>=100){
+   // A named item between amounts can be split safely; otherwise require review.
+   const namedBefore=clean(t.slice(0,ns[0].index))
+   const canSplit=!!namedBefore&&ns.slice(1).every((m,i)=>clean(t.slice(ns[i].index+ns[i][0].length,m.index)))
+   if(canSplit){
     let start=0
-    ns.forEach((m,i)=>{let end=i===ns.length-1?t.length:m.index+m[0].length;let segment=t.slice(start,end);let items=parse(segment);if(!/\b(hoy|ayer|anteayer|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/.test(norm(segment)))items.forEach(r=>r.day=when(norm(s)));result.push(...items);start=end})
-    continue
+    for(let i=0;i<ns.length;i++){
+     const m=ns[i],end=i===ns.length-1?t.length:m.index+m[0].length,seg=t.slice(start,end)
+     result.push(record(seg,amounts(seg)[0],context));if(action.test(norm(seg)))context=seg;start=end
+    }
+   }else{
+    const r=record(t,null,context);r.name=r.name||'Revisar movimiento';result.push(r)
    }
-   // Cuando hay varios números y su intención no es clara, exigir revisión.
-   ns=[]
-  }
-  let n=norm(t),expense=/\b(gaste|pague|compre|egreso|gasto|debite)\b/.test(n),income=!expense&&/\b(recibi|ingreso|me pagaron|gane|sueldo|salario|vendi|venta|cobre|cobro)\b/.test(n)
-  let raw=ns[0]?.[0]||'',amount=raw?number(raw)*qty:'',method=movementMethod(t)
-  let name=(raw?t.replace(raw,' '):t).replace(/\b(hoy|ayer|anteayer|lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo|pasado|pesos|me pagaron|pagu[eé]|gast[eé]|compr[eé]|recib[ií]|gan[eé]|vend[ií]|cobr[eé]|cada uno|cada una|c\/u)(?=\s|$)/gi,' ').replace(/\b(nequi|daviplata|bancolombia|efectivo|tarjeta)\b/gi,' ').replace(/\s+/g,' ').trim().replace(/^(?:(?:el|la|en|por|de|con|a)\s+)+/i,'').replace(/(?:\s+(?:el|la|en|por|de|con|a))+$/i,'').trim().replace(/Pinta & Antoja/gi,'Pinta y Antoja')
-  if(qty>1)name=qty+' '+name
-  if(!name)name=income?'Ingreso':'Gasto'
-  result.push({name:name[0].toUpperCase()+name.slice(1),amount:amount||'',income,cat:income?9:category(t),day:/\b(hoy|ayer|anteayer|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/.test(n)?when(n):when(norm(s)),method:Math.max(0,method)})
+  }else result.push(record(t,ns[0],context))
+  if(action.test(norm(t))||dateWords.test(norm(t))||movementMethod(t)>=0)context=t
  }
- return result.length?result:[{name:'',amount:'',income:false,cat:10,day:today(),method:0}]
+ if(pending)result.push(record(pending,null,context))
+ return result.length?result.map(r=>({...r,name:r.name?r.name[0].toUpperCase()+r.name.slice(1):r.income?'Ingreso':'Gasto'})):[{name:'',amount:'',income:false,cat:10,day:today(),method:0}]
 }
+
+
 function parseInput(){if(dictation)return;let s=$('#note').value.trim();if(!s)return edit();edit(-1,parse(s))}
 function edit(idx=-1,data){if(!signed())return;
 const linked=db.rows[idx];if(linked?.planRef)return paymentForm(db.rows.findIndex(x=>x.id===linked.planRef),idx)
