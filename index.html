@@ -99,8 +99,62 @@ input,select{background:#0b102780;color:var(--ink)}option{background:#171b36;col
 .quick input[readonly]+button{opacity:.55;pointer-events:none}
 @media(prefers-reduced-motion:reduce){.mic[data-phase=listening]:after{animation:none}}
 
+.enter,.guest header nav,.guest header>.flex:last-child{display:none}
+.guest .enter{display:flex}.guest header{background:none;box-shadow:none;border:none;padding:0;backdrop-filter:none}
+.guest main{padding-bottom:36px}.guest main .intro{display:grid;grid-template-columns:1fr 1fr;align-items:center;padding:24px 0 35px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.19em;color:#98e8ff}
+.intro h1{font-size:clamp(54px,6.2vw,88px);letter-spacing:-.065em;line-height:1.01;margin:18px 0}
+.intro em{font-style:normal;background:linear-gradient(112deg,#daaaff,#b085ff 62%,#92e8ff);background-clip:text;color:transparent}
+.intro p,#explain p{font-size:18px;color:#d1d7ee;line-height:1.52;max-width:440px;margin:0 0 24px}
+.join{font-size:17px;padding:16px 24px;border-radius:30px;gap:28px}
+#scene{position:relative;display:grid;place-items:center;height:clamp(345px,32vw,435px);isolation:isolate;background:radial-gradient(ellipse closest-side,#8143ff52,transparent)}
+#scene small{position:absolute;bottom:0;font-size:12px;color:#c6bbdf}
+.orbitals,.orbitals:after,.orbitals:before{position:absolute;content:"";width:85%;height:57%;border-radius:50%;border:1px solid #c7baff54;transform:rotate(-24deg);box-shadow:0 0 24px #ab7aff18,inset 0 0 20px #8112fd21;z-index:-1}
+.orbitals:after,.orbitals:before{inset:0;width:100%;height:100%;transform:rotate(47deg)}
+.orbitals:before{transform:rotate(11deg) scale(1.12);border-color:#bc9aff2e}
+.orb,.dock.quick .mic:not([data-phase]){border-radius:50%;display:grid;place-items:center;color:#fff;border:1px solid #e6dcffbf;background:radial-gradient(ellipse 68% 32% at 38% 9%,#fff9,transparent),radial-gradient(ellipse 70% 40% at 55% 99%,#78e6ffb0,transparent),radial-gradient(circle at 37% 32%,#b679ff,#7425edb8 45%,#390c96 79%);box-shadow:inset 0 2px 4px #fff9,inset 0 -4px 8px #c788ffab,0 0 0 5px #d3c0ff23,0 12px 42px #8a33ff8a}
+.orb,.dial{width:clamp(142px,14vw,192px);aspect-ratio:1;animation:rise .6s ease-out}
+.orb svg,.dock .mic svg{filter:drop-shadow(0 4px 4px #2f085e88)}
+.spectrum{position:absolute;width:98%;display:flex;align-items:center;justify-content:space-between;z-index:-1}
+.spectrum i{height:var(--h);width:4px;border-radius:9px;background:linear-gradient(#a2eaff,#ac52ff);animation:sound .7s var(--delay) alternate 5}
+.floatChip{position:absolute;top:8%;right:4%;padding:12px 18px;display:flex;align-items:center;gap:10px;font-size:13px;color:#ded8f6;animation:rise .65s both}
+.floatChip+ .floatChip{top:auto;bottom:12%;right:auto;left:3%;animation-delay:.18s}
+.floatChip,.tour,.dock{border:1px solid #eee7ff33;border-radius:23px;background:linear-gradient(140deg,#ffffff12,#a085fe08),#10132dd9;backdrop-filter:blur(19px);-webkit-backdrop-filter:blur(19px);box-shadow:var(--rim)}
+.floatChip b,.dial b{display:block;font-size:21px;color:white}.floatChip span{display:grid;place-items:center;background:#b784ff30;border-radius:14px;width:40px;height:40px;color:#dabaff}.floatChip+.floatChip span{color:#85ffe1;background:#69ffe626}
+.dial,.dial div,.duo b{border-radius:50%;display:grid;place-items:center}.dial{background:conic-gradient(#c2a4ff,#7641ff 65%,#ffffff14 65%);box-shadow:0 0 26px #916bff42}.dial div{width:82%;height:82%;background:#1c1538;align-content:center}.dial b{font-size:32px}
+.duo{display:flex;animation:rise .6s both}.duo b{width:100px;height:100px;background:linear-gradient(130deg,#bc96ff,#4b14a7);font-size:34px;box-shadow:var(--rim)}.duo b+b{margin:-20px 0 0 -13px;background:linear-gradient(130deg,#86e1ff,#204e8b)}
+.tour{padding:12px}.options{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.options button{color:#d7d0ee;padding:14px 5px}.options button[aria-pressed=true]{background:#9a62fc44;box-shadow:var(--rim);color:white}
+#explain{padding:20px 16px 8px}#explain p{max-width:100%;font-size:16px;margin:6px 0 0}
+@keyframes rise{from{opacity:0;transform:translateY(14px) scale(.91)}}@keyframes sound{to{transform:scaleY(.22)}}
+main:has(.dock){padding-bottom:198px}
+.dock.quick{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);width:min(410px,94vw);padding:0;margin:0;z-index:6;border-radius:32px;background-color:#111530f2}
+.dock form{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:0;padding:7px}
+.dock .side,.speak{display:flex;flex-direction:column;align-items:center;font-size:13px;gap:5px;color:#e3d8ff}
+.speak{margin-top:-30px;font-size:12px;font-weight:600;white-space:nowrap}
+.dock.quick .mic{width:76px;height:76px;border-radius:50%;padding:0;margin-bottom:3px}
+.dock .entry{position:absolute;bottom:calc(100% + 34px);display:none;background:#191938;border:1px solid #ffffff44;border-radius:18px;width:100%;padding:8px;box-shadow:0 10px 25px #0005}
+.dock .writing .entry,.entry:has(input:read-only){display:flex}.dock .entry input{min-width:0;padding-left:8px}.entry:has(input:read-only) button{display:none}
+main:has(.dock) #syncState{font-size:12px}
+body:has(.dock) #toast{bottom:168px}
+@media(max-width:1110px){.dock.quick{bottom:calc(88px + env(safe-area-inset-bottom))}main:has(.dock){padding-bottom:calc(246px + env(safe-area-inset-bottom))}body:has(.dock) #toast{bottom:calc(228px + env(safe-area-inset-bottom))}}
+@media(max-width:760px){
+.guest .bar{padding:6px 18px 0}.guest header{height:58px}.guest .intro.intro{display:flex;flex-direction:column;text-align:center;padding:16px 0 10px}
+.intro h1{font-size:clamp(43px,11.6vw,58px);margin:9px 0 12px}.intro p{font-size:16px;margin:0 auto 16px;max-width:350px}.join{margin:auto;padding:12px 23px;font-size:16px}.eyebrow{font-size:10px}
+#scene{height:260px;width:min(100%,420px)}.orb,.dial{width:118px}.orb svg{width:56px}.floatChip{font-size:11px;padding:7px 10px;top:4%;right:0;border-radius:16px}.floatChip b{font-size:15px}.floatChip span{width:30px;height:30px}.floatChip+.floatChip{left:0}.duo b{width:72px;height:72px}
+.options{grid-template-columns:1fr 1fr;gap:4px}.options button{font-size:13px;gap:6px;padding:10px 3px}.tour{padding:8px}#explain{padding:14px 8px 6px}#explain p{font-size:14px}
+.dock.quick .mic{width:68px;height:68px}.dock .side{font-size:12px;padding:6px}.speak{font-size:11px}
+}
+@media(max-height:550px){.dock.quick:has(.writing){bottom:4px}.dock:has(.writing) form{display:block}.dock .writing .entry{position:static}.dock .writing :is(.speak,.side){display:none}}
+@media(prefers-reduced-motion:reduce){#scene *{animation:none}}
+.guest{overflow-x:hidden;overflow-x:clip}.dock .entry{left:0;gap:6px}.member .hero+.planStats{margin-top:14px}
+@media(min-width:881px){.member main:has(>.hero)>.planStats{margin-top:0}.member main:has(>.hero)>.grid{margin-top:18px}}
+@media(max-width:360px){.options button{font-size:11px}.options svg{width:16px}.floatChip{padding:5px 7px}}
+@media(max-height:550px){.dock.quick:has(.writing){bottom:8px}.dock .writing .entry{display:flex}.dock .writing .entry:after{content:none}.dock .writing .entry button{padding-inline:10px}.dock .writing .side:first-of-type{display:flex;padding:4px}.dock .writing .side:first-of-type svg{display:none}}
+.dock .writing .side:first-of-type{color:#dfc5ff}
+@media(max-height:600px) and (max-width:1110px){.member .bar{padding-top:5px}.member header{height:54px}.member .head{margin:5px 0}.member .hero{padding:16px;min-height:150px}.member .total{margin-bottom:6px}.member .orbit{max-height:90px}.member h1{font-size:22px}.dock.quick:has(.writing){bottom:calc(84px + env(safe-area-inset-bottom))}.dock .writing .side:first-of-type{width:100%}}
+@media(max-height:405px){.member:has(.writing) nav{display:none}.dock.quick:has(.writing){bottom:6px}}
 </style>
-<div class="bar"><header><div class="brand flex"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="dv" x2="1" y2="1"><stop stop-color="#be82ff"/><stop offset=".55" stop-color="#802eff"/><stop offset="1" stop-color="#4412af"/></linearGradient></defs><path fill="url(#dv)" d="M4 3h16a17 17 0 0 1 0 34H4l8-9h8a8 8 0 0 0 0-16H12Z"/><path fill="#8130ef" d="M4 10l9 10-9 10z"/></svg>Davuni</div><nav></nav><div class="flex"><select aria-label="Lista" class="chooser" id="book"></select><button class="settings" aria-label="Ajustes" onclick="settings()" id="gear"></button></div></header></div><main></main><dialog></dialog><div id="toast" role="status"></div>
+<body class="guest"><div class="bar"><header><div class="brand flex"><svg width="36" height="36" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="dv" x2="1" y2="1"><stop stop-color="#be82ff"/><stop offset=".55" stop-color="#802eff"/><stop offset="1" stop-color="#4412af"/></linearGradient></defs><path fill="url(#dv)" d="M4 3h16a17 17 0 0 1 0 34H4l8-9h8a8 8 0 0 0 0-16H12Z"/><path fill="#8130ef" d="M4 10l9 10-9 10z"/></svg>Davuni</div><button class="soft enter" onclick="login()">Iniciar sesión</button><nav></nav><div class="flex"><select aria-label="Lista" class="chooser" id="book"></select><button class="settings" aria-label="Ajustes" onclick="settings()" id="gear"></button></div></header></div><main></main><dialog></dialog><div id="toast" role="status"></div>
 <script>
 const $=s=>document.querySelector(s),main=$('main'),dlg=$('dialog'),paths=[
 'M3 10 12 3l9 7v11h-7v-7h-4v7H3Z','M6 3h12v18l-3-2-3 2-3-2-3 2ZM9 8h6M9 12h6','M21 12a9 9 0 1 1-9-9v9ZM16 3v5h5a8 8 0 0 0-5-5','M21 11a9 8 0 0 1-9 8l-8 2 1-5a9 8 0 1 1 16-5ZM8 11h.1m4 0h.1m4 0h.1','M3 6h5m4 0h9M3 18h10m4 0h4M12 6a2 2 0 1 1-4 0 2 2 0 1 1 4 0M17 18a2 2 0 1 1-4 0 2 2 0 1 1 4 0','M9 6a3 3 0 0 1 6 0v6a3 3 0 0 1-6 0ZM5 11a7 7 0 0 0 14 0M12 18v4M9 22h6','M5 12h14M12 5v14','M15 6l-6 6 6 6','M9 6l6 6-6 6','M3 7h18v13H3ZM3 7l14-4v4M21 12h-6v4h6']
@@ -139,31 +193,27 @@ function landscape(){
  </svg>`
 }
 const esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('"','&quot;').replaceAll('>','&gt;'),norm=s=>s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''),iso=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-'),today=()=>iso(new Date()),date=s=>new Date(s+'T12:00:00'),key='antojos-1',uid=()=>crypto.randomUUID(),tabs=['Resumen','Movimientos','Presupuestos','Consultas','Planes'],cats=['Comida','Mercado','Transporte','Hogar','Servicios','Compras','Salud','Ocio','Negocio','Ingresos','Otros'],emoji=['🍴','🛒','🚕','🏠','💡','🛍️','🩺','🎬','🎨','💰','📌'],colors=['#823deb','#ff976b','#5085ec','#ca85ed','#df4785','#ad77ff','#31b0b7','#e2bb48','#47278c','#078864','#898199'],methods=['Efectivo','Bancolombia','Nequi','Daviplata','Tarjeta','Otro']
-let db={books:['Personal','Pinta y Antoja'],rows:[],limits:{}},b=0,cur='COP',month=today().slice(0,7),tab=0,timer
-try{db=JSON.parse(localStorage.getItem(key))||db}catch{alert('El almacenamiento no está disponible. Verifica el navegador.')}
-try{let pref=JSON.parse(localStorage.getItem('antojos-prefs'));if(pref&&db.books[pref.b]&&['COP','USD','EUR','PEN','ARS','MXN','CLP'].includes(pref.cur)){cur=pref.cur;b=pref.b}}catch{}
-function save(next){if(active)throw Error("cloud_isolation");try{localStorage.setItem(key,JSON.stringify(next));db=next;return true}catch{alert('No se pudo guardar. Revisa el espacio y los permisos.');return false}}
+let db={books:[],rows:[],limits:{}},b=0,cur='COP',month=today().slice(0,7),tab=0,timer
 const cash=n=>(n<0?'−':'')+(cur=='COP'?'$':cur+' ')+Math.abs(n).toLocaleString('es-CO',{maximumFractionDigits:2}),sum=a=>a.reduce((s,r)=>s+r.amount,0),opts=(a,v)=>a.map((s,i)=>'<option value="'+i+'" '+(v==i?'selected':'')+'>'+esc(s)+'</option>').join(''),btn=(t,f,c='link')=>'<button class="'+c+'" onclick="'+f+'">'+t+'</button>',between=(a,c)=>'<div class="flex between">'+a+c+'</div>',title=t=>'<h2>'+t+'</h2>'
 function toast(t){$('#toast').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('#toast').textContent='',3200)}
-function modal(t,s){cancelVoice();dlg.scrollTop=0;dlg.innerHTML=between(title(t),btn('Cerrar','dlg.close()'))+s;dlg.showModal()}
-function go(i){tab=i;render()}
+function modal(t,s){if(signed())authModal(t,s)}
+function authModal(t,s){cancelVoice();dlg.scrollTop=0;dlg.innerHTML=between(title(t),btn('Cerrar','dlg.close()'))+s;dlg.showModal()}
+function go(i){if(!signed())return;tab=i;render();window.scrollTo(0,0)}
 function shift(i){let d=date(month+'-01');d.setMonth(d.getMonth()+i);month=iso(d).slice(0,7);render()}
 function nextDay(start,f,i){let d=date(start);if(f==3){let day=d.getDate();d.setDate(1);d.setMonth(d.getMonth()+i);d.setDate(Math.min(day,new Date(d.getFullYear(),d.getMonth()+1,0).getDate()))}else d.setDate(d.getDate()+i*(f==1?1:7));return iso(d)}
-function recur(cloud=false){if(active&&!cloud)return;let rows=db.rows.slice();for(let r of db.rows.filter(r=>r.freq)){for(let i=(r.done||0)+1;i<50000;i++){let day=nextDay(r.day,r.freq,i);if(day>today())break;rows.push({...r,id:uid(),day,freq:0});rows[rows.indexOf(r)]=r={...r,done:i}}}if(rows.length>db.rows.length){if(cloud)return {...db,rows};save({...db,rows})}}
+function recur(cloud=false){if(!active||!cloud)return;let rows=db.rows.slice();for(let r of db.rows.filter(r=>r.freq)){for(let i=(r.done||0)+1;i<50000;i++){let day=nextDay(r.day,r.freq,i);if(day>today())break;rows.push({...r,id:uid(),day,freq:0});rows[rows.indexOf(r)]=r={...r,done:i}}}if(rows.length>db.rows.length){if(cloud)return {...db,rows};return}}
 let all,list,out,inc,limits
-function render(){cancelVoice();
-try{if(!active)localStorage.setItem('antojos-prefs',JSON.stringify({b,cur}))}catch{}
+function render(){cancelVoice();if(!signed())return welcome();document.body.className='member';
 recur();all=db.rows.filter(r=>!r.plan&&(!r.planRef||r.expense)&&r.book==b&&r.cur==cur).reverse().sort((a,b)=>b.day.localeCompare(a.day));list=all.filter(r=>r.day.startsWith(month));out=list.filter(r=>!r.income);inc=list.filter(r=>r.income);limits=db.limits[b+cur+month]||{}
 $('#book').innerHTML=active?opts(books.map(x=>x.name+(x.mine?(x.shared?' · Compartida':''):' · Invitado')),books.findIndex(x=>x.id===active.id)):opts(db.books,b);$('#book').onchange=e=>{if(active)return switchBook(+e.target.value);b=+e.target.value;render()};$('#gear').innerHTML=icon(4)
 $('nav').innerHTML=tabs.map((t,i)=>btn(icon(i===4?10:i)+t,'go('+i+')',tab==i?'on':'')).join('')
 let m=date(month+'-01').toLocaleDateString('es-CO',{month:'long',year:'numeric'}).replace(' de ',' ')
 main.innerHTML=tab===4?planPage():'<div class="head flex between"><h1>'+tabs[tab]+'</h1><div class="flex month">'+btn(icon(7),'shift(-1)').replace('<button','<button aria-label="Mes anterior"')+m[0].toUpperCase()+m.slice(1)+btn(icon(8),'shift(1)').replace('<button','<button aria-label="Mes siguiente"')+'</div></div>'
-let quick='<article class="quick flex"><form onsubmit="parseInput();return false"><button type="button" class="mic" aria-label="Mantén pulsado para dictar y suelta para revisar" aria-pressed="false" title="Mantén pulsado para dictar" onpointerdown="micDown(event)" onlostpointercapture="if(dictation?.id===event.pointerId&&!dictation.released)cancelVoice()" oncontextmenu="return false" onkeydown="micKey(event)" onkeyup="micKey(event)" onclick="if(event.detail===0&&!dictation)toast(this.title)">'+icon(5,22)+'</button><input id="note" placeholder="Mantén pulsado" aria-label="Describe tus movimientos"><button class="primary">'+icon(6)+' Registrar</button></form>'+btn('Entrada manual','edit()')+'</article>'
-if(!tab)main.innerHTML+='<div class="hero">'+landscape()+'<section>Gastos del mes · '+cur+'<div class="total">'+cash(sum(out))+'</div><div class="flex stats"><div>Ingresos<b>'+cash(sum(inc))+'</b></div><div>Balance del mes<b>'+cash(sum(inc)-sum(out))+'</b></div></div></section></div>'+quick+planSummary()+'<div class="grid"><article>'+between(title('Últimos movimientos'),btn('Ver todos','go(1)'))+rowsHTML(list.slice(0,5))+'</article><article>'+between(title('Gastos por categoría'),btn('Límites','go(2)'))+chart()+'</article></div>'
-if(tab==1){main.innerHTML+=quick+'<article><div class="pair"><input id="search" placeholder="Buscar movimiento" oninput="filterRows()"><select id="kind" onchange="filterRows()"><option value="">Todos</option><option value="g">Gastos</option><option value="i">Ingresos</option><option value="r">Recurrentes</option></select></div><label class="flex"><input type="checkbox" style="width:auto" id="ever" onchange="filterRows()">Todos los meses</label><div id="results"></div></article>';filterRows()}
+if(!tab)main.innerHTML+='<div class="hero">'+landscape()+'<section>Gastos del mes · '+cur+'<div class="total">'+cash(sum(out))+'</div><div class="flex stats"><div>Ingresos<b>'+cash(sum(inc))+'</b></div><div>Balance del mes<b>'+cash(sum(inc)-sum(out))+'</b></div></div></section></div>'+planSummary()+'<div class="grid"><article>'+between(title('Últimos movimientos'),btn('Ver todos','go(1)'))+rowsHTML(list.slice(0,5))+'</article><article>'+between(title('Gastos por categoría'),btn('Límites','go(2)'))+chart()+'</article></div>'
+if(tab==1){main.innerHTML+='<article><div class="pair"><input id="search" placeholder="Buscar movimiento" oninput="filterRows()"><select id="kind" onchange="filterRows()"><option value="">Todos</option><option value="g">Gastos</option><option value="i">Ingresos</option><option value="r">Recurrentes</option></select></div><label class="flex"><input type="checkbox" style="width:auto" id="ever" onchange="filterRows()">Todos los meses</label><div id="results"></div></article>';filterRows()}
 if(tab==2)main.innerHTML+='<div class="grid"><article>'+between(title('Límites mensuales · '+cur),btn('+ Límite','budget()','primary'))+(Object.keys(limits).length?Object.keys(limits).map(k=>progress(k)).join(''):'<p class="muted">Define cuánto quieres gastar este mes en total o por categoría.</p>')+'</article><article>'+title('Distribución de gastos')+chart()+'</article></div>'
 if(tab==3)main.innerHTML+='<article>'+title('Consulta tus movimientos · '+cur)+'<p class="muted">Consultas locales por categoría, fecha, ingreso o gasto.</p><form onsubmit="ask();return false"><input id="query" placeholder="¿Cuánto gasté en comida?"><button class="primary">Consultar</button></form><p class="flex wrap">'+['Mayor gasto','Gastos de hoy','Ingresos del mes','Comparar con el mes pasado','Categoría con más gastos'].map((t,i)=>btn(t,'ask(this.textContent)','soft')).join('')+'</p><div id="answer"></div></article>'
-main.innerHTML+='<p class="muted flex wrap">'+btn(cur+' · Cambiar moneda','settings()')+ '<span id="syncState">'+esc(statusLine())+'</span></p>';main.insertAdjacentHTML('afterbegin','<div class="flex between" style="margin-top:14px"><small>'+(active?(active.shared?'Lista compartida':'Lista privada'):'Modo local')+'</small>'+btn(active?'Mi cuenta':'Iniciar sesión','account()','soft')+'</div>')
+main.innerHTML+=voiceDock();main.innerHTML+='<p class="muted flex wrap">'+btn(cur+' · Cambiar moneda','settings()')+ '<span id="syncState">'+esc(statusLine())+'</span></p>';main.insertAdjacentHTML('afterbegin','<div class="flex between" style="margin-top:14px"><small>'+(active.shared?'Lista compartida':'Lista privada')+'</small>'+btn('Mi cuenta','account()','soft')+'</div>')
 }
 function filterRows(){let k=$('#kind').value,q=norm($('#search').value);$('#results').innerHTML=rowsHTML(($('#ever').checked?all:list).filter(r=>(!k||k=='r'&&r.freq||k=='i'&&r.income||k=='g'&&!r.income)&&norm([r.name,cats[r.cat],methods[r.method],r.amount,r.day].join(' ')).includes(q)))}
 function rowsHTML(a){return a.length?a.map(r=>btn('<span class="icon">'+emoji[r.cat]+'</span><span class="grow">'+esc(r.name)+'<small>'+cats[r.cat]+' · '+date(r.day).toLocaleDateString('es-CO',{day:'numeric',month:'short',year:'2-digit'})+' · '+methods[r.method]+(r.freq?' · Recurrente':'')+'</small></span><b class="'+(r.income?'positive':'')+'">'+(r.income?'+':'−')+cash(r.amount)+'</b>','edit('+db.rows.indexOf(r)+')','row')).join(''):'<div class="empty"><span class="icon">'+icon(9,30)+'</span><b>Sin movimientos</b><small>Registra un gasto o un ingreso para verlo aquí.</small></div>'}
@@ -187,7 +237,7 @@ let name=t.replace(raw,' ').replace(/\b(hoy|ayer|anteayer|lunes|martes|jueves|vi
 return {name:name.charAt(0).toUpperCase()+name.slice(1),amount:amount||'',income,cat:income?9:category(t),day:/hoy|ayer|lunes|martes|miercoles|jueves|viernes|sabado|domingo/.test(n)?when(n):common,method:Math.max(0,methods.findIndex(m=>n.includes(norm(m))))}
 })}
 function parseInput(){if(dictation)return;let s=$('#note').value.trim();if(!s)return edit();if(s===$('#note').dataset.dictated){let cleaned=spokenMoney(s);if(cleaned)return edit(-1,parse(cleaned).map(x=>({...x,name:x.name.replace(/Pinta & Antoja/gi,'Pinta y Antoja')})))}edit(-1,parse(s))}
-function edit(idx=-1,data){
+function edit(idx=-1,data){if(!signed())return;
 const linked=db.rows[idx];if(linked?.planRef)return paymentForm(db.rows.findIndex(x=>x.id===linked.planRef),idx)
 let a=data||[db.rows[idx]||{name:'',amount:'',day:month==today().slice(0,7)?today():month+'-01',cat:10}]
 modal(idx>=0?'Editar movimiento':'Revisa y guarda', '<form id="entries" style="display:block">'+a.map(r=>'<fieldset><div class="pair"><label>Tipo<select name="type" onchange="this.closest(\'fieldset\').querySelector(\'[name=cat]\').value=this.value==1?9:10">'+opts(['Gasto','Ingreso'],+!!r.income)+'</select></label><label>Valor · '+cur+'<input required inputmode="decimal" name="value" placeholder="0" value="'+esc(r.amount)+'"></label></div><label>Descripción<input required maxlength="120" name="detail" placeholder="Ej. Almuerzo" value="'+esc(r.name)+'"></label><div class="pair"><label>Categoría<select name="cat">'+opts(cats,r.cat)+'</select></label><label>Fecha<input required type="date" min="2000-01-01" max="'+today()+'" name="day" value="'+r.day+'"></label></div><div class="pair"><label>Medio de pago<select name="method">'+opts(methods,r.method)+'</select></label><label>Repetir<select name="freq">'+opts(['Nunca','Cada día','Cada semana','Cada mes'],r.freq)+'</select></label></div><label>Dividir en partes iguales y guardar solo mi parte<input name="split" type="number" min="1" max="100" value="1" required></label><small class="remain"></small></fieldset>').join('')+'<small>Lista · '+esc(db.books[b])+' · Las repeticiones se generan al abrir la app desde la fecha elegida.</small><p id="err" class="danger"></p><button class="primary full">Guardar '+(a.length>1?a.length+' movimientos':'movimiento')+'</button></form>'+(idx>=0?btn('Eliminar movimiento','removeRow('+idx+')','danger full'):''))
@@ -253,7 +303,7 @@ function endVoice(s,mode,message){
  if(s.id>=0&&s.btn.hasPointerCapture?.(s.id))s.btn.releasePointerCapture(s.id)
  if(s.note!==$('#note'))return
  s.note.value=mode==='cancel'||!s.text?s.old:s.text
- if(message)toast(message)
+ if(s.text&&mode!=='cancel')$('#composer').classList.add('writing');if(message)toast(message)
  if(s.text&&mode!=='cancel')s.note.dataset.dictated=s.text
  if((mode==='ended'||mode==='complete')&&s.final&&!dlg.open)parseInput()
 }
@@ -266,11 +316,11 @@ function releaseVoice(id){
  s.timer=setTimeout(()=>endVoice(s,'partial',s.text?'Revisa el texto y pulsa Registrar.':'Mantén pulsado el micrófono mientras hablas.'),2400)
  try{s.r.stop()}catch{endVoice(s,'partial','Vuelve a mantener pulsado para dictar.')}
 }
-function startVoice(btn,id){
+function startVoice(btn,id){if(!signed())return;
  if(dictation?.released)endVoice(dictation,'partial')
  if(dictation)return
  const note=$('#note'),R=window.SpeechRecognition||window.webkitSpeechRecognition
- if(!R){note.focus();return toast('Usa el micrófono del teclado para dictar.')}
+ if(!R){$('#composer').classList.add('writing');note.focus();return toast('Usa el micrófono del teclado para dictar.')}
  let r
  try{r=new R()}catch{return toast('Usa el dictado del teclado.')}
  const s=dictation={btn,id,r,note,old:note.value,hint:note.placeholder,text:'',final:false}
@@ -328,14 +378,11 @@ if(typeof window!=='undefined'){
  document.addEventListener('keydown',e=>{if(e.key==='Escape')cancelVoice()})
 }
 
-function settings(){if(active)return cloudTools();modal('Ajustes','<label>Moneda activa<select id="currency">'+['COP','USD','EUR','MXN','PEN','ARS','CLP'].map(c=>'<option '+(c==cur?'selected':'')+'>'+c+'</option>').join('')+'</select></label><small>Cada moneda tiene su propio balance. Sin conversión automática.</small>'+btn('Crear lista','newList()','soft full')+'<p>'+title('Tus datos')+'</p><small>Se guardan en este navegador. Si borras sus datos o cambias de dispositivo, necesitarás una copia. El dictado puede usar los servicios de voz del navegador.</small>'+btn('Descargar copia completa','download(false)','primary full')+btn('Exportar lista y moneda a CSV','download(true)','soft full')+'<label>Restaurar copia JSON<input type="file" accept=".json" onchange="restore(this)"></label>');$('#currency').onchange=e=>{cur=e.target.value;dlg.close();render()}}
-function newList(){let n=prompt('Nombre de la lista')?.trim();if(n&&n.length<=50&&!db.books.includes(n)&&save({...db,books:[...db.books,n]})){b=db.books.length-1;dlg.close();go(0)}}
-function download(csv){let s=csv?'\ufeffFecha;Tipo;Descripción;Categoría;Valor;Moneda;Medio\n'+all.map(r=>[r.day,r.income?'Ingreso':'Gasto',r.name,cats[r.cat],r.amount,cur,methods[r.method]].map(x=>'"'+String(x).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\n'):JSON.stringify(db);let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:csv?'text/csv':'application/json'}));a.download='Davuni-'+today()+(csv?'.csv':'.json');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-async function restore(input){if(active)return;try{let o=JSON.parse(await input.files[0].text());if(!Array.isArray(o.books)||!o.books.length||!o.books.every(x=>typeof x=='string')||!Array.isArray(o.rows)||!o.rows.every(r=>typeof r.name=='string'&&typeof r.day=='string'&&/^\d{4}-\d\d-\d\d$/.test(r.day)&&iso(date(r.day))==r.day&&r.day>='2000-01-01'&&Number.isInteger(r.book)&&o.books[r.book]&&Number.isFinite(r.amount)&&r.amount>0&&Number.isInteger(r.cat)&&cats[r.cat]&&Number.isInteger(r.method)&&methods[r.method]&&[0,1,2,3].includes(r.freq)&&Number.isInteger(r.done)&&r.done>=0&&typeof r.income=='boolean'&&typeof r.cur=='string')||!Object.values(o.limits).every(l=>Object.entries(l).every(([k,v])=>/^(total|[0-9]|10)$/.test(k)&&Number.isFinite(v)&&v>0)))throw Error()
-checkPlans(o.rows);if(confirm('La copia reemplazará todas las listas y movimientos de este navegador. ¿Continuar?')&&save(o)){b=0;dlg.close();go(0)}}catch{alert('Copia no válida.')}}
+function settings(){if(signed())cloudTools()}
+function download(csv){if(!signed())return;let s=csv?'\ufeffFecha;Tipo;Descripción;Categoría;Valor;Moneda;Medio\n'+all.map(r=>[r.day,r.income?'Ingreso':'Gasto',r.name,cats[r.cat],r.amount,cur,methods[r.method]].map(x=>'"'+String(x).replace(/^\s*[=+@-]/,"'$&").replaceAll('"','""')+'"').join(';')).join('\n'):JSON.stringify(db);let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([s],{type:csv?'text/csv':'application/json'}));a.download='Davuni-'+today()+(csv?'.csv':'.json');a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
 // Las credenciales de sesión solo se mantienen en memoria.
 const endpoint='https://gptgvcuvzqqppsfolfkw.supabase.co',publicKey='sb_publishable_1oYEcNbwNiecI7CUhtc6WA_tJbcxwTt'
-let auth=null,active=null,books=[],busy=false,notice='',device=null
+let auth=null,active=null,books=[],busy=false,notice=''
 let planKind='debt'
 const pennies=n=>Math.round(n*100),moneyUnits=n=>cash(n/100)
 function plansIndex(rows){
@@ -497,10 +544,10 @@ async function request(path,body,token,method='POST'){
  if(!res.ok)throw Object.assign(Error(data.message||data.error_code||'auth'),{status:res.status,code:data.error_code})
  return data}finally{clearTimeout(timer)}
 }
-function rpc(action,args={}){return request('/rest/v1/rpc/antojos',{action,...args},auth.access_token)}
+async function rpc(action,args={}){if(!auth?.access_token)throw Error("verify_email");let identity=auth;try{const result=await request('/rest/v1/rpc/antojos',{action,...args},identity.access_token);if(identity!==auth)throw Error("session");return result}catch(e){if(identity===auth&&(e.status===401||e.message==="no_access"))resetPanel();throw e}}
 function scoped(action,args={}){return rpc(action,{target:active.id,version_no:active.rev,...args})}
-function explanation(e){return ({config:'Falta conectar el proyecto de Supabase. Puedes seguir usando el modo local.',verify_email:'Confirma tu correo antes de ingresar.',check_guest:'Revisa el correo. La otra persona debe tener su cuenta confirmada y la lista debe estar libre.',no_access:'Ya no tienes acceso. Actualiza las listas.',conflict:'Hay otra versión. Cierra el formulario, actualiza y revisa antes de volver a guardar.',invalid_data:'Datos incompatibles. No se aplicaron cambios.',invalid_credentials:'Revisa tu correo y contraseña.',email_not_confirmed:'Confirma tu correo para ingresar.'})[e.message]||'No se completó la operación. Revisa tu conexión, la sesión y los datos e inténtalo de nuevo.'}
-function statusLine(){return active?(notice||'En la nube · '+(active.shared?'Compartida':'Privada')):'Solo en este navegador'}
+function explanation(e){return ({config:'Falta conectar el proyecto de Supabase.',verify_email:'Confirma tu correo antes de ingresar.',check_guest:'Revisa el correo. La otra persona debe tener su cuenta confirmada y la lista debe estar libre.',no_access:'Ya no tienes acceso. Actualiza las listas.',conflict:'Hay otra versión. Cierra el formulario, actualiza y revisa antes de volver a guardar.',invalid_data:'Datos incompatibles. No se aplicaron cambios.',invalid_credentials:'Revisa tu correo y contraseña.',email_not_confirmed:'Confirma tu correo para ingresar.'})[e.message]||'No se completó la operación. Revisa tu conexión, la sesión y los datos e inténtalo de nuevo.'}
+function statusLine(){return active?(notice||'En la nube · '+(active.shared?'Compartida':'Privada')):'Sesión cerrada'}
 async function locked(fn,silent=false){
  if(busy){if(!silent)toast('Actualizando. Vuelve a intentarlo en un momento.');return false}
  busy=true
@@ -509,7 +556,7 @@ async function locked(fn,silent=false){
  finally{busy=false;for(let el of [main,dlg,$('header')])el.inert=false;if($('#syncState'))$('#syncState').textContent=statusLine()}
 }
 function forgot(email=''){
- modal('Recuperar contraseña',`<p>Escribe el correo de tu cuenta de Davuni. Te enviaremos un enlace para elegir una nueva contraseña.</p>
+ authModal('Recuperar contraseña',`<p>Escribe el correo de tu cuenta de Davuni. Te enviaremos un enlace para elegir una nueva contraseña.</p>
  <form id="forgot" style="display:block"><label>Correo de tu cuenta<input name="email" type="email" autocomplete="email" maxlength="254" required value="${esc(email)}"></label>
  <button class="primary full">Enviar enlace</button><small role="status" id="resetStatus"></small></form>`+btn('Volver al inicio de sesión','login()','link full'))
  const form=$('#forgot')
@@ -525,23 +572,23 @@ function forgot(email=''){
     if(err.code!=='user_not_found'){status.textContent='No se pudo solicitar el enlace. Revisa tu conexión e inténtalo de nuevo.';return}
    }
    if(!dlg.open)return
-   modal('Revisa tu correo','<p>Si hay una cuenta con ese correo, recibirás un enlace para cambiar tu contraseña.</p><p class="muted">Usa el mensaje más reciente y revisa también la carpeta de spam. No compartas el enlace.</p>'+btn('Iniciar sesión','login()','primary full')+btn('Corregir el correo','forgot()','link full'))
+   authModal('Revisa tu correo','<p>Si hay una cuenta con ese correo, recibirás un enlace para cambiar tu contraseña.</p><p class="muted">Usa el mensaje más reciente y revisa también la carpeta de spam. No compartas el enlace.</p>'+btn('Iniciar sesión','login()','primary full')+btn('Corregir el correo','forgot()','link full'))
   })
  }
 }
 function invalidLink(){
- modal('Enlace no disponible','<p>El enlace venció, ya se usó o está incompleto. Solicita uno nuevo para recuperar tu cuenta.</p>'+btn('Solicitar otro enlace','forgot()','primary full')+btn('Iniciar sesión','login()','link full'))
+ authModal('Enlace no disponible','<p>El enlace venció, ya se usó o está incompleto. Solicita uno nuevo para recuperar tu cuenta.</p>'+btn('Solicitar otro enlace','forgot()','primary full')+btn('Iniciar sesión','login()','link full'))
 }
 async function recoveryForm(token){
  let user
  try{user=await request('/auth/v1/user',undefined,token,'GET')}
  catch(err){if(err.status===401||err.status===403)return invalidLink()
-  modal('No se pudo verificar el enlace','<p>Comprueba tu conexión y vuelve a intentarlo.</p><button id="retryLink" class="primary full">Reintentar</button>')
+  authModal('No se pudo verificar el enlace','<p>Comprueba tu conexión y vuelve a intentarlo.</p><button id="retryLink" class="primary full">Reintentar</button>')
   $('#retryLink').onclick=()=>recoveryForm(token)
   return
  }
  if(!user?.email)return invalidLink()
- modal('Nueva contraseña',`<form id="resetPassword" style="display:block">
+ authModal('Nueva contraseña',`<form id="resetPassword" style="display:block">
  <label>Cuenta<input type="email" name="email" autocomplete="username" readonly value="${esc(user.email)}"></label>
  <label>Nueva contraseña<input type="password" name="first" required minlength="8" autocomplete="new-password"></label>
  <small>Usa al menos 8 caracteres. Elige una contraseña que no uses en otros sitios.</small>
@@ -568,7 +615,7 @@ async function recoveryForm(token){
    token=null
    form.reset()
    if(used)request('/auth/v1/logout?scope=local',{},used).catch(()=>{})
-   if(dlg.open)modal('Contraseña actualizada','<p>Ya puedes entrar a Davuni con tu nueva contraseña.</p>'+btn('Iniciar sesión','login()','primary full'))
+   if(dlg.open)authModal('Contraseña actualizada','<p>Ya puedes entrar a Davuni con tu nueva contraseña.</p>'+btn('Iniciar sesión','login()','primary full'))
   })
  }
 }
@@ -580,23 +627,89 @@ function handleAuthLink(){
  const type=params.get('type'),token=params.get('access_token')
  if(params.has('error')||params.has('error_code')||!token){
   if(type==='recovery')invalidLink()
-  else modal('Enlace no disponible','<p>El enlace venció o ya fue utilizado. Si querías cambiar tu contraseña, solicita otro enlace.</p>'+btn('Olvidé mi contraseña','forgot()','link full')+btn('Iniciar sesión','login()','primary full'))
+  else authModal('Enlace no disponible','<p>El enlace venció o ya fue utilizado. Si querías cambiar tu contraseña, solicita otro enlace.</p>'+btn('Olvidé mi contraseña','forgot()','link full')+btn('Iniciar sesión','login()','primary full'))
   return
  }
  if(type==='recovery')return recoveryForm(token)
  if(type==='signup')toast('Vuelve a iniciar sesión con tu correo y contraseña.')
 }
 
-function login(){
- modal('Tu cuenta Davuni','<form id="access" style="display:block"><label>Correo<input type="email" name="email" autocomplete="email" required></label><label>Contraseña<input type="password" name="pass" autocomplete="current-password" minlength="8" required></label><button class="primary full" value="login">Iniciar sesión</button><button class="soft full" value="signup">Crear cuenta</button><button type="button" id="forgotAccess" class="link full">Olvidé mi contraseña</button></form><p class="muted">Los registros locales se conservan aparte. Para proteger tus datos, vuelve a entrar al recargar la página.</p>')
- $('#forgotAccess').onclick=()=>forgot($('#access').elements.email.value.trim())
- $('#access').onsubmit=e=>{e.preventDefault();let f=e.target.elements,signup=e.submitter?.value==='signup',details={email:f.email.value.trim(),password:f.pass.value}
- locked(async()=>{
- let session=await request('/auth/v1/'+(signup?'signup?redirect_to='+encodeURIComponent(location.origin+location.pathname):'token?grant_type=password'),details)
- if(!session.access_token){dlg.close();alert('Revisa tu correo para confirmar la cuenta. Después vuelve a Davuni e inicia sesión.');return}
- auth=session
- try{let options=await rpc('init');device=db;await loadBook(options,options[0].id);dlg.close()}catch(err){auth=null;throw err}
- })}}
+function signed(){return !!(auth?.access_token&&active?.id&&auth.expires_at*1000>Date.now())}
+function resetPanel(){
+ cancelVoice()
+ auth=active=null;books=[];db={books:[],rows:[],limits:{}};b=tab=0;all=list=out=inc=[];limits={};month=today().slice(0,7);cur='COP';planKind='debt'
+ dlg.close();dlg.innerHTML='';$('#book').innerHTML='';$('nav').innerHTML='';$('#toast').textContent=''
+ welcome()
+}
+const tour=[
+ ['Dicta','Registra en segundos','Mantén pulsado el micrófono y di “Café cinco mil y taxi ocho mil”. Davuni separa los gastos para que los revises antes de guardar.',5],
+ ['Presupuestos','Conoce tus límites','Define cuánto gastar por categoría. Consulta el balance del mes, compara tus gastos y descubre cuánto te queda.',2],
+ ['Deudas y metas','Avanza con cada abono','Anota a quién le debes, registra pagos y mira el saldo pendiente. Crea metas de ahorro y sigue tus aportes.',10],
+ ['Listas compartidas','Comparte solo lo que elijas','Lleva tus cuentas personales por separado. Invita a otra persona a una lista para registrar juntos los gastos del hogar o del negocio.',1]
+]
+function bars(){
+ return '<div class="spectrum" aria-hidden="true">'+Array.from({length:41},(_,i)=>'<i style="--h:'+Math.round(9+Math.abs(Math.sin(i*1.7)*Math.cos(i*.33))*56)+'px;--delay:-'+(i%8)*.11+'s"></i>').join('')+'</div>'
+}
+function preview(i){
+ const [label,title,copy]=tour[i]
+ const chip=(name,amount,n)=>'<div class="floatChip"><span>'+icon(n,21)+'</span><div>'+name+'<b>'+amount+'</b></div></div>'
+ const dial=(a,b)=>'<div class="dial"><div>'+a+'<b>'+b+'</b></div></div>'
+ const art=[
+  bars()+'<div class="orb">'+icon(5,78)+'</div>'+chip('Café','$5.000',1)+chip('Taxi','$8.000',1),
+  dial('Mercado','65 %')+chip('Presupuesto','$400.000',2)+chip('Disponible','$140.000',0),
+  dial('Viaje','65 %')+chip('Ahorrado','$650.000',10)+chip('Objetivo','$1.000.000',10),
+  '<div class="duo"><b>D</b><b>A</b></div>'+chip('Personal','Solo tú',0)+chip('Hogar','En equipo',1)
+ ]
+ $('#scene').innerHTML='<div class="orbitals"></div>'+art[i]+'<small>Vista previa · Datos de ejemplo</small>'
+ $('#explain').innerHTML='<h2>'+title+'</h2><p>'+copy+'</p>'
+ tour.forEach((_,j)=>$('#tour'+j).setAttribute('aria-pressed',i===j))
+}
+function welcome(){
+ document.body.className='guest'
+ main.innerHTML='<div class="intro"><section><span class="eyebrow">FINANZAS PERSONALES</span><h1>Tus finanzas,<br><em>en voz alta.</em></h1><p>Di lo que gastaste. Davuni organiza tus movimientos y te muestra cómo va tu mes.</p>'+btn('Crear mi cuenta '+icon(8),'login(true)','primary join')+'</section><div id="scene" aria-hidden="true"></div></div><section class="tour"><div class="options">'+tour.map(([name,,,n],i)=>'<button id="tour'+i+'" onclick="preview('+i+')" aria-controls="explain">'+icon(n,21)+name+'</button>').join('')+'</div><div id="explain" aria-live="polite"></div></section>'
+ preview(0)
+}
+function login(signup=false){
+ if(signed())return
+ authModal(signup?'Crea tu cuenta':'Inicia sesión','<form id="access" style="display:block"><label>Correo<input type="email" name="email" autocomplete="email" required maxlength="254"></label><label>Contraseña<input type="password" name="pass" autocomplete="'+(signup?'new':'current')+'-password" minlength="8" required></label>'+(signup?'<small>Usa al menos 8 caracteres.</small>':'')+'<button class="primary full">'+(signup?'Crear cuenta':'Iniciar sesión')+'</button></form>'+btn(signup?'Ya tengo cuenta':'Crear una cuenta','login('+(!signup)+')','soft full')+(signup?'':'<button id="forgotAccess" class="link full">Olvidé mi contraseña</button>')+'<small>Al recargar la página tendrás que volver a ingresar.</small>')
+ if(!signup)$('#forgotAccess').onclick=()=>forgot($('#access').elements.email.value.trim())
+ $('#access').onsubmit=e=>{
+  e.preventDefault()
+  let f=e.target.elements,details={email:f.email.value.trim(),password:f.pass.value}
+  locked(async()=>{
+   let session=await request('/auth/v1/'+(signup?'signup?redirect_to='+encodeURIComponent(location.origin+location.pathname):'token?grant_type=password'),details)
+   if(!session.access_token){authModal('Revisa tu correo','<p>Confirma tu cuenta desde el enlace que te enviamos. Luego vuelve para iniciar sesión.</p>'+btn('Iniciar sesión','login()','primary full'));return}
+   if(!dlg.open)return
+   auth=session
+   try{
+    let options=await rpc('init')
+    await loadBook(options,options[0].id)
+    dlg.close();dlg.innerHTML=''
+   }catch(err){resetPanel();throw err}
+  })
+ }
+}
+function typing(){
+ const form=$('#composer')
+ form.classList.toggle('writing')
+ form.querySelector('.side').innerHTML=icon(1,19)+(form.classList.contains('writing')?'Cerrar':'Escribir')
+ if(form.classList.contains('writing'))$('#note').focus()
+}
+function voiceDock(){
+ return `<aside class="dock quick" aria-label="Añadir movimiento">
+ <form id="composer" onsubmit="parseInput();return false">
+ <div class="entry"><input id="note" aria-label="Describe tus movimientos" placeholder="Café 5 mil y taxi 8 mil"><button class="primary">Revisar</button></div>
+ <button type="button" class="side" onclick="typing()">${icon(1,19)}Escribir</button>
+ <div class="speak"><button type="button" class="mic" aria-label="Mantén pulsado para dictar y suelta para revisar" aria-pressed="false" title="Mantén pulsado para dictar" onpointerdown="micDown(event)" onlostpointercapture="if(dictation?.id===event.pointerId&&!dictation.released)cancelVoice()" oncontextmenu="return false" onkeydown="micKey(event)" onkeyup="micKey(event)" onclick="if(event.detail===0&&!dictation)toast(this.title)">${icon(5,36)}</button><span>Mantén para hablar</span></div>
+ <button type="button" class="side" onclick="edit()">${icon(6,20)}Manual</button>
+ </form></aside>`
+}
+if(typeof window!=='undefined'){
+ window.addEventListener('pageshow',e=>{if(e.persisted&&auth)resetPanel()})
+ document.addEventListener('visibilitychange',()=>{if(auth&&!busy&&!signed())resetPanel()})
+ setInterval(()=>{if(auth&&!busy&&!signed())resetPanel()},3000)
+}
+
 async function loadBook(options,id){
  let item=options.find(x=>x.id===id)||options[0]
  let response=await rpc('read',{target:item.id}),data=validData(response.data)
@@ -612,20 +725,20 @@ async function refresh(auto=false){
  },auto)
 }
 async function persist(next){
- if(!active)return save(next)
+ if(!signed())return false
  return locked(async()=>{
  let rev=await scoped('save',{payload:validData(next)})
  active.rev=rev;books.find(x=>x.id===active.id).rev=rev;db=next
  })
 }
-async function exitCloud(){if(busy)return;let old=auth;auth=null;busy=true;dlg.close();main.inert=true;$('header').inert=true;try{await request('/auth/v1/logout?scope=local',{},old.access_token)}catch{}location.reload()}
+async function exitCloud(){if(busy||!auth)return;const old=auth;resetPanel();try{await request('/auth/v1/logout?scope=local',{},old.access_token)}catch{toast('Cerraste sesión aquí. No se pudo contactar al servidor.')}}
 function account(){
  if(!active)return login()
  let owner=active.mine
  modal('Mi cuenta','<small>'+esc(auth.user.email)+'</small><p><b>'+esc(active.name)+'</b> · '+(owner?'Propietario':'Invitado')+'</p>'+btn('Actualizar listas','dlg.close();refresh()','soft full')+
  (owner&&active.name!=='Personal'?(active.shared?btn('Retirar acceso compartido','shareBook(true)','danger full'):btn('Compartir esta lista','shareBook(false)','primary full')):'')+
- (owner?btn('Importar una lista local','importLocal()','soft full')+btn('Versiones anteriores','historyMenu()','soft full'):'')+
- '<p class="muted">Solo el resumen se actualiza automáticamente, cada 30 segundos mientras está abierto y sin editar. Los demás apartados se actualizan al pulsar Actualizar listas.</p>'+btn('Cerrar sesión y volver al modo local','exitCloud()','danger full'))
+ (owner?btn('Versiones anteriores','historyMenu()','soft full'):'')+
+ '<p class="muted">Solo el resumen se actualiza automáticamente, cada 30 segundos mientras está abierto y sin editar. Los demás apartados se actualizan al pulsar Actualizar listas.</p>'+btn('Cerrar sesión','exitCloud()','danger full'))
 }
 function shareBook(remove){
  let email=remove?null:prompt('Correo de la cuenta confirmada que podrá consultar, editar y eliminar movimientos de '+active.name)
@@ -634,16 +747,6 @@ function shareBook(remove){
  locked(async()=>{await scoped(remove?'revoke':'share',{arg:email?.trim()||null});await loadBook(await rpc('list'),active.id);dlg.close();toast('Acceso actualizado')})
 }
 function createCloud(){let arg=prompt('Nombre de la nueva lista privada')?.trim();if(arg&&arg.length<=50)locked(async()=>{let id=await rpc('create',{arg});await loadBook(await rpc('list'),id);dlg.close()})}
-function importLocal(){
- if(active.shared||db.rows.length||Object.keys(db.limits).length)return alert('Para importar elige una lista privada vacía o crea una nueva.')
- modal('Importar a '+esc(active.name),'<p>Elige una lista de este dispositivo. El original se conservará en este navegador.</p><select id="source">'+opts(device.books,0)+'</select>'+btn('Revisar importación','copyLocal()','primary full'))
-}
-async function copyLocal(){
- let i=+$('#source').value,x
- try{x=oneBook(device,i)}catch{return alert('Revisa la copia local. Hay datos incompatibles.')}
- if(!confirm('¿Copiar '+x.rows.length+' registros, incluidos planes y presupuestos, de «'+device.books[i]+'» a «'+active.name+'»?'))return
- if(await persist({books:db.books,...x})){dlg.close();render();toast('Importación completada')}
-}
 function historyMenu(){locked(async()=>{let snapshots=await scoped('history');modal('Últimas 10 versiones',snapshots.length?snapshots.map(s=>btn('Antes de '+new Date(s.date).toLocaleString('es-CO'),'recover('+Number(s.rev)+')','soft full')).join(''):'<p>Aún no hay versiones anteriores.</p>')})}
 function recover(v){locked(async()=>{let x=validData(await scoped('snapshot',{arg:String(v)}));if(!confirm('¿Restaurar esta versión con '+x.rows.length+' movimientos en '+active.name+'? Reemplazará la lista actual para quienes tengan acceso.'))return
  let rev=await scoped('save',{payload:x});active.rev=rev;db={books:[active.name],...x};dlg.close();render();toast('Versión restaurada')})}
@@ -651,7 +754,7 @@ function cloudTools(){modal('Ajustes',btn('Mi cuenta y accesos','account()','sof
 setInterval(()=>refresh(true),30000)
 setInterval(async()=>{if(!auth||busy||auth.expires_at*1000>Date.now()+120000)return
  let before=auth
- try{let updated=await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:before.refresh_token});if(auth===before)auth=updated}catch{if(auth===before)toast('No se pudo renovar la sesión. Revisa la conexión.')}
+ try{let updated=await request('/auth/v1/token?grant_type=refresh_token',{refresh_token:before.refresh_token});if(auth===before)auth=updated}catch{if(auth===before&&auth.expires_at*1000<=Date.now())resetPanel();else if(auth===before)toast('No se pudo renovar la sesión. Revisa la conexión.')}
 },60000)
 
 render()
