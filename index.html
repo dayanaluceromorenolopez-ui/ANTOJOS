@@ -235,22 +235,58 @@ function groups(a){return cats.map((c,i)=>[i,sum(a.filter(r=>r.cat==i))]).filter
 function chart(){let total=sum(out),p=0,g=groups(out),gradient=g.map(([i,v])=>colors[i]+' '+p+'% '+(p+=100*v/total)+'%').join(',');return '<div class="ring" style="background:'+(total?'conic-gradient('+gradient+')':'#eee9f7')+'"><div><small>Total</small><b>'+cash(total)+'</b></div></div>'+(g.map(([i,v])=>'<div class="flex line"><span class="dot" style="background:'+colors[i]+'"></span><span class="grow">'+cats[i]+' · '+Math.round(v*100/total)+'%</span><b>'+cash(v)+'</b></div>').join('')||'<center class="muted">Aún no hay gastos este mes</center>')}
 
 function number(s){s=s.trim().replace(/[$\s]/g,'');if(!/^\d+([.,]\d+)*$/.test(s))return NaN;return Number(s.replace(/[.,](?=\d{3}(?:[.,]|$))/g,'').replace(',','.'))}
-function category(s){let k=[/comida|cafe|almuerzo|cena|desayuno|pizza|restaurante|hamburguesa|helado|antojo|panaderia/,/mercado|supermercado|exito|d1|ara\b|fruta|verdura/,/taxi|gasolina|bus|uber|transporte|parqueadero|moto|didi/,/arriendo|hogar|alquiler|mueble/,/servicios|luz|agua|internet|celular|energia/,/ropa|zapatos|compras|camisa/,/salud|medic|farmacia|drogueria|gimnasio/,/ocio|cine|netflix|spotify|viaje/,/negocio|insumo|pintura|escultura|proveedor|waffle|yeso/,/ingreso|sueldo|salario|venta/].findIndex(r=>r.test(norm(s)));return k<0?10:k}
+function category(s){
+ const patterns=[/\b(comida|caf[eé]s?|almuerzos?|cenas?|desayunos?|pizza|restaurantes?|hamburguesas?|helados?|antojos?|panaderia|empanadas?|pan|leche|arepas?)\b/,/\b(mercado|supermercado|exito|d1|ara|frutas?|verduras?)\b/,/\b(taxis?|gasolina|bus|uber|transporte|parqueadero|moto|didi|pasajes?)\b/,/\b(arriendo|hogar|alquiler|muebles?|ventanas?)\b/,/\b(servicios|luz|agua|internet|celular|energia|gas)\b/,/\b(ropa|zapatos|compras|camisas?)\b/,/\b(salud|medicamentos?|medico|farmacia|drogueria|gimnasio)\b/,/\b(ocio|cine|netflix|spotify|viajes?)\b/,/\b(negocio|insumos?|pintura|esculturas?|proveedores?|waffles?|yeso|inventario|nomina|sueldo|salario)\b/]
+ let k=patterns.findIndex(r=>r.test(norm(s)));return k<0?10:k
+}
 function when(s){
 let d=new Date(),k=['domingo','lunes','martes','miercoles','jueves','viernes','sabado'].findIndex(t=>s.includes(t))
 if(k>=0)d.setDate(d.getDate()-((d.getDay()-k+7)%7||7))
 else d.setDate(d.getDate()-(s.includes('anteayer')?2:s.includes('ayer')?1:0))
 return iso(d)}
+function movementMethod(s){return methods.findIndex(m=>new RegExp('\\b'+norm(m)+'\\b').test(norm(s)))}
 function parse(s){
-const words='cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve treinta'.split(' ')
-s=s.replace(/\b([a-záéíóú]+)(?=\s+mil\b)/gi,w=>{let v=words.indexOf(norm(w));return v>0?String(v):({cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100}[norm(w)]||w)})
-let common=when(norm(s)),parts=s.trim().split(/\s*(?:;|\n|,(?!\d)|\s+y\s+|\s+luego\s+)\s*/i)
-return parts.map(t=>{
-let n=norm(t),income=/recibi|ingres[oe]|me pagaron|gane|sueldo|salario|vendi|venta|cobre/.test(n),nums=[...t.matchAll(/\$?\s*\d+(?:[.,]\d+)*\s*(?:millones?|millón|mil|k)?/gi)],match=nums.sort((a,b)=>b[0].trim().length-a[0].trim().length)[0],raw=match?.[0]||'',amount=number(raw.replace(/[a-zó]/gi,''))*(/mill/i.test(raw)?1000000:/mil|k/i.test(raw)?1000:1)
-let name=t.replace(raw,' ').replace(/\b(hoy|ayer|anteayer|lunes|martes|jueves|viernes|domingo|pasado|el|en|por|de|pesos|me pagaron|pagu[eé]|gast[eé]|compr[eé]|recib[ií])(?=\s|$)|miércoles|sábado/gi,' ').trim().replace(/\s+/g,' ')
-return {name:name.charAt(0).toUpperCase()+name.slice(1),amount:amount||'',income,cat:income?9:category(t),day:/hoy|ayer|lunes|martes|miercoles|jueves|viernes|sabado|domingo/.test(n)?when(n):common,method:Math.max(0,methods.findIndex(m=>n.includes(norm(m))))}
-})}
-function parseInput(){if(dictation)return;let s=$('#note').value.trim();if(!s)return edit();if(s===$('#note').dataset.dictated){let cleaned=spokenMoney(s);if(cleaned)return edit(-1,parse(cleaned).map(x=>({...x,name:x.name.replace(/Pinta & Antoja/gi,'Pinta y Antoja')})))}edit(-1,parse(s))}
+ s=spokenMoney(s);
+ const money=/\b\d+(?:[.,]\d+)*\b/g
+ const amounts=t=>[...t.matchAll(money)]
+ const pieces=[]
+ for(const p of s.split(/\s*(?:;|\n|,(?!\d)|\s+luego\s+|\s+despues\s+)\s*/i)){
+  if(!p.trim())continue
+  const subs=p.split(/\s+y\s+/i);let pending=''
+  for(const sub of subs){
+   if(pending&&amounts(pending).length&&amounts(sub).length){
+    pieces.push(pending);pending=sub
+   }else pending+=(pending?' y ':'')+sub
+  }
+  if(pending)pieces.push(pending)
+ }
+ const result=[]
+ for(let t of pieces){
+  let ns=amounts(t),qty=1
+  if(ns.length===2&&/\b(?:cada uno|cada una|c\/u)\b/i.test(t)&&/^(?:\s*|(?:compre|pague|gaste)\s+)$/i.test(norm(t.slice(0,ns[0].index)))&&number(ns[0][0])<=100&&number(ns[0][0])>0){
+   qty=number(ns[0][0]);t=t.slice(0,ns[0].index)+t.slice(ns[0].index+ns[0][0].length);t=t.trim();ns=amounts(t)
+  }
+  if(ns.length>1){
+   const first=ns[0],second=ns[1]
+   // Solo separar un segundo movimiento si tiene una descripción propia.
+   if(first.index>0&&ns.every((m,i)=>!i||/\p{L}/u.test(t.slice(ns[i-1].index+ns[i-1][0].length,m.index).replace(/\b(pesos|con|por|en|de|a|el|la|Nequi|Daviplata|Bancolombia|Efectivo|Tarjeta)\b/gi,'')))&&number(first[0])>=100){
+    let start=0
+    ns.forEach((m,i)=>{let end=i===ns.length-1?t.length:m.index+m[0].length;let segment=t.slice(start,end);let items=parse(segment);if(!/\b(hoy|ayer|anteayer|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/.test(norm(segment)))items.forEach(r=>r.day=when(norm(s)));result.push(...items);start=end})
+    continue
+   }
+   // Cuando hay varios números y su intención no es clara, exigir revisión.
+   ns=[]
+  }
+  let n=norm(t),expense=/\b(gaste|pague|compre|egreso|gasto|debite)\b/.test(n),income=!expense&&/\b(recibi|ingreso|me pagaron|gane|sueldo|salario|vendi|venta|cobre|cobro)\b/.test(n)
+  let raw=ns[0]?.[0]||'',amount=raw?number(raw)*qty:'',method=movementMethod(t)
+  let name=(raw?t.replace(raw,' '):t).replace(/\b(hoy|ayer|anteayer|lunes|martes|miércoles|miercoles|jueves|viernes|sábado|sabado|domingo|pasado|pesos|me pagaron|pagu[eé]|gast[eé]|compr[eé]|recib[ií]|gan[eé]|vend[ií]|cobr[eé]|cada uno|cada una|c\/u)(?=\s|$)/gi,' ').replace(/\b(nequi|daviplata|bancolombia|efectivo|tarjeta)\b/gi,' ').replace(/\s+/g,' ').trim().replace(/^(?:(?:el|la|en|por|de|con|a)\s+)+/i,'').replace(/(?:\s+(?:el|la|en|por|de|con|a))+$/i,'').trim().replace(/Pinta & Antoja/gi,'Pinta y Antoja')
+  if(qty>1)name=qty+' '+name
+  if(!name)name=income?'Ingreso':'Gasto'
+  result.push({name:name[0].toUpperCase()+name.slice(1),amount:amount||'',income,cat:income?9:category(t),day:/\b(hoy|ayer|anteayer|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/.test(n)?when(n):when(norm(s)),method:Math.max(0,method)})
+ }
+ return result.length?result:[{name:'',amount:'',income:false,cat:10,day:today(),method:0}]
+}
+function parseInput(){if(dictation)return;let s=$('#note').value.trim();if(!s)return edit();edit(-1,parse(s))}
 function edit(idx=-1,data){if(!signed())return;
 const linked=db.rows[idx];if(linked?.planRef)return paymentForm(db.rows.findIndex(x=>x.id===linked.planRef),idx)
 let a=data||[db.rows[idx]||{name:'',amount:'',day:month==today().slice(0,7)?today():month+'-01',cat:10}]
@@ -270,19 +306,34 @@ async function removeRow(i){if(confirm('¿Eliminar este movimiento y detener sus
 function progress(k){let v=limits[k],used=sum(out.filter(r=>k=='total'||r.cat==k)),diff=v-used;return '<fieldset>'+between('<b>'+(k=='total'?'Total':cats[k])+'</b>',btn('Editar','budget(this.dataset.k)').replace('<button','<button data-k="'+k+'"'))+'<div class="track"><div style="width:'+Math.min(100,used/v*100)+'%;'+(diff<0?'background:#df694b':'')+'"></div></div>'+cash(used)+' de '+cash(v)+'<small>'+(diff<0?'Exceso de ':'Disponible ')+cash(Math.abs(diff))+'</small></fieldset>'}
 function budget(k){modal('Presupuesto mensual','<label>Aplicar a<select id="bc" '+(k?'disabled':'')+'><option value="total">Todos los gastos</option>'+opts(cats,k)+'</select></label><label>Límite · '+cur+'<input inputmode="decimal" id="bv" value="'+(limits[k]||'')+'"></label>'+btn('Guardar','setLimit()','primary full')+(k?btn('Eliminar límite','setLimit(true)','danger full'):''))}
 async function setLimit(del){let k=$('#bc').value,v=number($('#bv').value),l={...limits};if(del)delete l[k];else if(v>0&&v<1e14)l[k]=v;else return alert('Escribe un límite válido');if(await persist({...db,limits:{...db.limits,[b+cur+month]:l}})){dlg.close();render()}}
-function ask(q=$('#query').value){$('#query').value=q;let s=norm(q),i=/ingres|recib|gan[eé]/.test(s),k=category(s),d=date(month+'-01');d.setMonth(d.getMonth()-1);let prev=iso(d).slice(0,7),match=r=>r.income==i&&(k>=9||r.cat==k),a=all.filter(match),p=a.filter(r=>r.day.startsWith(prev)),compare=s.includes('compar'),day=/hoy|ayer/.test(s)?when(s):'',m=!compare&&s.includes('pasado')?prev:month
-a=a.filter(r=>r.day.startsWith(day||m));let t=(i?'Ingresos':'Gastos')+(k<9?' en '+cats[k]:'')+' · '+(day||m)+' · '+cash(sum(a))
-if(compare)t+=' frente a '+cash(sum(p))+' en '+prev
-else if(a.length&&s.includes('categoria')){let [c,v]=groups(a)[0];t='Categoría principal · '+cats[c]+' · '+cash(v);a=a.filter(r=>r.cat==c)}
-else if(s.includes('mayor')){a=a.sort((x,y)=>y.amount-x.amount).slice(0,1);t='Mayor '+(i?'ingreso':'gasto')+' · '+cash(sum(a))}
-$('#answer').innerHTML=title(t)+rowsHTML(a)}
+function ask(q=$('#query').value){
+ $('#query').value=q;let s=norm(q).replace(/[¿?¡!.,]/g,' ').replace(/\s+/g,' ').trim()
+ const unsupported=()=>{$('#answer').innerHTML=title('No pude interpretar esa consulta')+'<p>Prueba un gasto o ingreso por fecha, categoría, descripción o medio de pago.</p>'}
+ if(!s||/\b(balance|saldo|pronostico|futuro|presupuesto|deuda|metas?|ahorro|semana|ano|año|ultimos|entre)\b/.test(s))return unsupported()
+ let income=/\b(ingresos?|recibi|gane|ventas?)\b/.test(s),compare=/\bcompar\w*\b/.test(s),top=/\bmayor\b/.test(s),byCat=/\bcategoria\b/.test(s),method=movementMethod(s)
+ if(!income&&!compare&&!top&&!byCat&&!/\b(gastos?|gaste|pague|compre|egresos?)\b/.test(s))return unsupported()
+ let d=date(month+'-01');d.setMonth(d.getMonth()-1);let prev=iso(d).slice(0,7)
+ let day=/\b(hoy|ayer|anteayer|lunes|martes|miercoles|jueves|viernes|sabado|domingo)\b/.test(s)?when(s):'',m=!compare&&/\bmes pasado\b/.test(s)?prev:month
+ if((compare&&day)||/\b(enero|febrero|marzo|abril|mayo|junio|julio|agosto|septiembre|octubre|noviembre|diciembre)\b/.test(s)||/\d/.test(s))return unsupported()
+ let filter=s.match(/\b(?:en|de|por|con)\s+(.+)/)?.[1]||''
+ filter=filter.replace(/\b(?:hoy|ayer|anteayer|lunes|martes|miercoles|jueves|viernes|sabado|domingo|este mes|mes pasado|el mes|mes|nequi|daviplata|bancolombia|tarjeta|efectivo|otro|gastos?|ingresos?|mas|categoria)\b/g,' ').replace(/\b(?:el|la|los|las|de|del|por|en|con|y|a)\b/g,' ').replace(/\s+/g,' ').trim()
+ const k=cats.findIndex(c=>norm(c)===filter),term=filter&&k<0?filter:''
+ const matches=r=>!!r.income===income&&(k<0||r.cat===k)&&(method<0||r.method===method)&&(!term||norm(r.name).includes(term)||norm(r.name).includes(term.replace(/s$/,''))&&term.endsWith('s'))
+ let a=all.filter(r=>matches(r)&&r.day.startsWith(day||m)),p=all.filter(r=>matches(r)&&r.day.startsWith(prev))
+ let label=(k>=0?' · '+cats[k]:term?' · '+term:'')+(method>=0?' · '+methods[method]:'')
+ let t=(income?'Ingresos':'Gastos')+label+' · '+(day||m)+' · '+cash(sum(a))
+ if(compare)t+=' frente a '+cash(sum(p))+' en '+prev
+ else if(a.length&&byCat){let [c,v]=groups(a)[0];t='Categoría principal · '+cats[c]+label+' · '+cash(v);a=a.filter(r=>r.cat===c)}
+ else if(top){a=a.sort((x,y)=>y.amount-x.amount).slice(0,1);t='Mayor '+(income?'ingreso':'gasto')+label+' · '+cash(sum(a))}
+ $('#answer').innerHTML=title(esc(t))+rowsHTML(a)
+}
 // Dictado por pulsación. Solo se conserva el texto en el formulario.
 let dictation=null
 function spokenMoney(text){
  const values=Object.create(null)
  'cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce quince dieciseis diecisiete dieciocho diecinueve veinte veintiuno veintidos veintitres veinticuatro veinticinco veintiseis veintisiete veintiocho veintinueve'.split(' ').forEach((w,i)=>values[w]=i)
  Object.assign(values,{un:1,una:1,veintiun:21,veintiuna:21,treinta:30,cuarenta:40,cincuenta:50,sesenta:60,setenta:70,ochenta:80,noventa:90,cien:100,ciento:100,doscientos:200,trescientos:300,cuatrocientos:400,quinientos:500,seiscientos:600,setecientos:700,ochocientos:800,novecientos:900})
- let tokens=text.replace(/\b(nequi|neki|necki)\b/gi,'Nequi').replace(/\bdavi plata\b/gi,'Daviplata').replace(/\bbanco lombia\b/gi,'Bancolombia').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/\$(?=\s*\d)/g,'').replace(/[.,;!?]+(?=\s|$)/g,' ; ').replace(/(\d)(mil(?:l[oó]n(?:es)?)?)\b/gi,'$1 $2').trim().split(/\s+/)
+ let tokens=text.replace(/\r?\n/g,'; ').replace(/\b(nequi|neki|necki)\b/gi,'Nequi').replace(/\bdavi plata\b/gi,'Daviplata').replace(/\bbanco lombia\b/gi,'Bancolombia').replace(/(\d)\s+(?=\d{3}\b)/g,'$1').replace(/\$(?=\s*\d)/g,'').replace(/[.,;!?]+(?=\s|$)/g,' ; ').replace(/(\d)(mil(?:l[oó]n(?:es)?)?)\b/gi,'$1 $2').trim().split(/\s+/)
  const word=i=>norm(tokens[i]||''),val=i=>values[word(i)]??(/^\d+(?:[.,]\d+)*$/.test(word(i))?number(word(i)):NaN)
  function group(i){
   let v=val(i)
@@ -294,6 +345,7 @@ function spokenMoney(text){
  }
  let result=[]
  for(let i=0;i<tokens.length;){
+  if(word(i)==='medio'&&/^millon(?:es)?$/.test(word(i+1))){result.push('500000');i+=2;continue}
   let [v,j]=group(i),scaled=false,total=0
   if(/^millon(?:es)?$/.test(word(j))){
    total=(j===i?1:v)*1000000;scaled=true;j++
